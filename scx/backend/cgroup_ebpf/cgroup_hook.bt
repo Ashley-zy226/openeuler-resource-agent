@@ -1,0 +1,36 @@
+/* Template rendered by agent.extension.probe for a stable cgroup. The current
+ * task at sched_wakeup can be outside the selected group. Match the wakee. */
+BEGIN
+{
+    /* MEMBERS */
+}
+
+tracepoint:sched:sched_wakeup
+/@member[(uint64)args->pid]/
+{
+    @wake[args->pid] = nsecs;
+    printf("W\n");
+}
+
+tracepoint:sched:sched_switch
+/@member[(uint64)args->next_pid]/
+{
+    $start = @wake[args->next_pid];
+    if ($start > 0) {
+        printf("L %llu\n", (nsecs - $start) / 1000);
+        delete(@wake[args->next_pid]);
+    } else {
+        printf("S\n");
+    }
+}
+
+interval:s:1
+{
+    printf("T %llu\n", nsecs);
+}
+
+END
+{
+    clear(@member);
+    clear(@wake);
+}

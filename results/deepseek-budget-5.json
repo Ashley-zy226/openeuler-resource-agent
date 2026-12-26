@@ -1,0 +1,525 @@
+{
+  "version": "5.2.0",
+  "source": "deepseek",
+  "model": "deepseek-flash",
+  "goal": "优化混合负载前台 P99，后台吞吐损失不超过 5%。结合正式批次和第 2 组回放，判断是否值得模拟动态保护。",
+  "request": {
+    "objective": "balanced",
+    "scene": "mixed",
+    "max_loss_pct": 5.0
+  },
+  "dataset": "block",
+  "block": 2,
+  "notice": null,
+  "online_rejections": [],
+  "transport": [
+    {
+      "round": 1,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 1289,
+        "completion_tokens": 58,
+        "total_tokens": 1347,
+        "prompt_cache_hit_tokens": 896
+      },
+      "model_matches_request": true,
+      "response": "tool_calls",
+      "elapsed_ms": 680.06
+    },
+    {
+      "round": 2,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 1379,
+        "completion_tokens": 75,
+        "total_tokens": 1454,
+        "prompt_cache_hit_tokens": 1152
+      },
+      "model_matches_request": true,
+      "response": "tool_calls",
+      "elapsed_ms": 856.05
+    },
+    {
+      "round": 3,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 3005,
+        "completion_tokens": 22,
+        "total_tokens": 3027,
+        "prompt_cache_hit_tokens": 1408
+      },
+      "model_matches_request": true,
+      "response": "tool_calls",
+      "elapsed_ms": 474.62
+    },
+    {
+      "round": 4,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 3184,
+        "completion_tokens": 326,
+        "total_tokens": 3510,
+        "prompt_cache_hit_tokens": 2944
+      },
+      "model_matches_request": true,
+      "response": "answer",
+      "elapsed_ms": 1669.66
+    },
+    {
+      "round": 5,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 3609,
+        "completion_tokens": 272,
+        "total_tokens": 3881,
+        "prompt_cache_hit_tokens": 3456
+      },
+      "model_matches_request": true,
+      "response": "answer",
+      "elapsed_ms": 1384.73
+    }
+  ],
+  "started_utc": "2026-12-26T08:42:36+00:00",
+  "trace": [
+    {
+      "event": "model",
+      "ref": null,
+      "round": 1
+    },
+    {
+      "event": "plan",
+      "ref": null,
+      "tool": "plan_task",
+      "args": {
+        "objective": "compare_policies",
+        "first": "replay_v4"
+      },
+      "call_id": "call_00_MoM7hXN1Q4d1L75Pn14n1961",
+      "elapsed_ms": 0.099
+    },
+    {
+      "event": "model",
+      "ref": null,
+      "round": 2
+    },
+    {
+      "event": "tool",
+      "ref": "E1",
+      "tool": "replay_v4",
+      "args": {},
+      "call_id": "call_00_RLqWle9hbbjVIfR29Uh79440",
+      "elapsed_ms": 23.488
+    },
+    {
+      "event": "tool",
+      "ref": "E2",
+      "tool": "paired_v4",
+      "args": {},
+      "call_id": "call_01_2b8NHXuuI06HJDBQOnuJ8764",
+      "elapsed_ms": 0.059
+    },
+    {
+      "event": "tool",
+      "ref": "E3",
+      "tool": "compare_cpu",
+      "args": {},
+      "call_id": "call_02_B8ALeL7fkExxVgczBE4I9907",
+      "elapsed_ms": 0.033
+    },
+    {
+      "event": "tool",
+      "ref": "E4",
+      "tool": "load_costs",
+      "args": {},
+      "call_id": "call_03_Q4LVh1hGOJH2k68Kg05O0672",
+      "elapsed_ms": 0.038
+    },
+    {
+      "event": "tool",
+      "ref": "E5",
+      "tool": "paired_rpc",
+      "args": {},
+      "call_id": "call_04_KH6Q7eOuhocfWJ4dHvp98199",
+      "elapsed_ms": 0.029
+    },
+    {
+      "event": "model",
+      "ref": null,
+      "round": 3
+    },
+    {
+      "event": "tool",
+      "ref": "E6",
+      "tool": "risk_gate",
+      "args": {},
+      "call_id": "call_00_Er6CKb8ib8Up9II9Cx1w6838",
+      "elapsed_ms": 0.195
+    },
+    {
+      "event": "model",
+      "ref": null,
+      "round": 4
+    },
+    {
+      "event": "retry",
+      "ref": null,
+      "reason": "evidence_check",
+      "feedback": "请重写简短结论，以「建议模拟」开头，分别列出 V4 中位降幅、最差后台损失、预算 27.06%、1.94%、5%。实测加载中位数请原样写 scx_rusty 185.5 ms、scx_lavd 390.5 ms。不要讨论净增目标或预设成本。保留每项独立证据编号和只读边界，不重复查工具。"
+    },
+    {
+      "event": "model",
+      "ref": null,
+      "round": 5
+    }
+  ],
+  "decision": {
+    "candidate": "fg.weight.v402",
+    "blockers": [],
+    "action": "simulate",
+    "execution": false,
+    "rationale": "仅建议在同类混合负载下模拟动态保护，保留退化回退。",
+    "cpu": "双核 CPU 初筛 0/4 项入围，净收益扣除预设加载成本，未扣恢复。",
+    "rpc": "六核 LAVD 仅 1/5 组 P99 降幅达到 15%，禁止外推。",
+    "scheduler": "default",
+    "scx_action": "hold"
+  },
+  "execution": false,
+  "rounds": 5,
+  "calls": 7,
+  "plans": [
+    {
+      "objective": "compare_policies",
+      "first": "replay_v4"
+    }
+  ],
+  "answer": "建议模拟。V4 正式批次（高压阶段，n=8；数据属于历史记录）的 P99 配对降幅中位数为 27.06% [E2]；最差后台吞吐损失为 1.94%，位于第 7 组，且该损失取正值时表示后台吞吐受损 [E2]。目标预算为 5% [E6]，上述最差损失未超过该预算 [E2]。第 2 组回放（75 窗内有 4 次权重变化，数据属于历史记录）的 P99 降幅为 32.60%，后台吞吐损失为 -5.37%；此为负数，表示该组后台吞吐反而提升 [E1][E2]。实测加载中位数为 scx_rusty 185.5 ms、scx_lavd 390.5 ms [E4]。限制：CPU 双核初筛中没有 1 项入围，六核 pipe_rpc 的 5 组中只有 1 组达标 [E3][E5]，因此不能把结论外推到 CPU 或 RPC；准入结论仅允许在同类混合负载下模拟，并保留退化回退 [E6]。本次为只读诊断，未执行任何切换或改动。",
+  "evidence": {
+    "E1": {
+      "tool": "replay_v4",
+      "args": {},
+      "data": {
+        "dataset": "block",
+        "block": 2,
+        "mode": "historical_replay",
+        "windows": 75,
+        "changes": [
+          {
+            "window": 17,
+            "time_s": 3.4,
+            "reason": "protect",
+            "explanation": "连续两窗满足压力条件，进入保护",
+            "weight": 1000,
+            "busy_cores": 1.713,
+            "median_ms": 1.032,
+            "slow_1ms": 36,
+            "waits_300us": 0
+          },
+          {
+            "window": 33,
+            "time_s": 6.6,
+            "reason": "quiet",
+            "explanation": "连续三窗低压，恢复等权",
+            "weight": 100,
+            "busy_cores": 1.884,
+            "median_ms": 0.157,
+            "slow_1ms": 0,
+            "waits_300us": 0
+          },
+          {
+            "window": 47,
+            "time_s": 9.4,
+            "reason": "protect",
+            "explanation": "连续两窗满足压力条件，进入保护",
+            "weight": 1000,
+            "busy_cores": 1.711,
+            "median_ms": 1.029,
+            "slow_1ms": 32,
+            "waits_300us": 0
+          },
+          {
+            "window": 63,
+            "time_s": 12.6,
+            "reason": "quiet",
+            "explanation": "连续三窗低压，恢复等权",
+            "weight": 100,
+            "busy_cores": 1.881,
+            "median_ms": 0.159,
+            "slow_1ms": 0,
+            "waits_300us": 0
+          }
+        ]
+      }
+    },
+    "E2": {
+      "tool": "paired_v4",
+      "args": {},
+      "data": {
+        "source": "docs/v402.csv",
+        "baseline": "equal",
+        "policy": "V4.0.2",
+        "n": 8,
+        "throughput_phase": "high",
+        "median_drop": 27.06,
+        "wins": 7,
+        "worst_drop": -3.7397013775629873,
+        "worst_loss": 1.939679802187988,
+        "pairs": [
+          {
+            "block": 1,
+            "p99_drop": -3.7397013775629873,
+            "loss": 0.03984049942663548,
+            "misses": 0
+          },
+          {
+            "block": 2,
+            "p99_drop": 32.596249308876324,
+            "loss": -5.371344898838992,
+            "misses": 0
+          },
+          {
+            "block": 3,
+            "p99_drop": 54.148085578453255,
+            "loss": -0.9705367705920231,
+            "misses": 0
+          },
+          {
+            "block": 4,
+            "p99_drop": 50.02254640727901,
+            "loss": 0.49687813204988274,
+            "misses": 0
+          },
+          {
+            "block": 5,
+            "p99_drop": 43.117997782325254,
+            "loss": -1.9786379878362848,
+            "misses": 0
+          },
+          {
+            "block": 6,
+            "p99_drop": 9.626200907298221,
+            "loss": -0.06777387528900114,
+            "misses": 0
+          },
+          {
+            "block": 7,
+            "p99_drop": 21.522004066255352,
+            "loss": 1.939679802187988,
+            "misses": 0
+          },
+          {
+            "block": 8,
+            "p99_drop": 20.644246874050886,
+            "loss": 1.5431678417650585,
+            "misses": 0
+          }
+        ]
+      }
+    },
+    "E3": {
+      "tool": "compare_cpu",
+      "args": {},
+      "data": {
+        "source": "post_clock_cpu_screen_18",
+        "trials": 18,
+        "pairs": 12,
+        "vcpus": 2,
+        "workers": {
+          "cpu2": 2,
+          "cpu4": 4
+        },
+        "block_order": [
+          1,
+          2,
+          3
+        ],
+        "seconds": 15,
+        "preset_load_ms": {
+          "scx_rusty": 323,
+          "scx_lavd": 754
+        },
+        "net_formula": "100*(candidate/default*(1-preset_load_ms/15000)-1); excludes restore",
+        "pass_rule": "net>=5% in >=2/3 blocks; all net>=-5%, min/mean blocks>=0.8",
+        "comparisons": {
+          "cpu2/scx_rusty": {
+            "raw_pct": [
+              -8.65,
+              -10.32,
+              -5.27
+            ],
+            "net_pct": [
+              -10.62,
+              -12.25,
+              -7.31
+            ],
+            "median_net_pct": -10.62,
+            "hits": 0,
+            "violations": {
+              "cpu_regression": 3
+            },
+            "verdict": "failed"
+          },
+          "cpu2/scx_lavd": {
+            "raw_pct": [
+              1.74,
+              -0.46,
+              -0.26
+            ],
+            "net_pct": [
+              -3.37,
+              -5.46,
+              -5.27
+            ],
+            "median_net_pct": -5.27,
+            "hits": 0,
+            "violations": {
+              "cpu_regression": 2
+            },
+            "verdict": "failed"
+          },
+          "cpu4/scx_rusty": {
+            "raw_pct": [
+              -1.83,
+              0.24,
+              0.61
+            ],
+            "net_pct": [
+              -3.95,
+              -1.92,
+              -1.55
+            ],
+            "median_net_pct": -1.92,
+            "hits": 0,
+            "violations": {
+              "worker_starvation": 1
+            },
+            "verdict": "failed"
+          },
+          "cpu4/scx_lavd": {
+            "raw_pct": [
+              -0.22,
+              -2.83,
+              1.07
+            ],
+            "net_pct": [
+              -5.23,
+              -7.72,
+              -4.01
+            ],
+            "median_net_pct": -5.23,
+            "hits": 0,
+            "violations": {
+              "cpu_regression": 2
+            },
+            "verdict": "failed"
+          }
+        }
+      }
+    },
+    "E4": {
+      "tool": "load_costs",
+      "args": {},
+      "data": {
+        "source": "post_clock_cpu_screen_18",
+        "horizon_s": 15,
+        "costs": {
+          "scx_rusty": {
+            "n": 6,
+            "observed_median_load_ms": 185.5,
+            "observed_median_restore_ms": 102.0,
+            "preset_load_ms": 323,
+            "raw_pct_required_for_5pct_net": 7.311
+          },
+          "scx_lavd": {
+            "n": 6,
+            "observed_median_load_ms": 390.5,
+            "observed_median_restore_ms": 1036.5,
+            "preset_load_ms": 754,
+            "raw_pct_required_for_5pct_net": 10.557
+          }
+        },
+        "note": "observed time does not replace frozen cost in screening"
+      }
+    },
+    "E5": {
+      "tool": "paired_rpc",
+      "args": {},
+      "data": {
+        "source": "results/multicore.json",
+        "baseline": "default",
+        "scenario": "6 vCPU pipe_rpc",
+        "hits": 1,
+        "n": 5,
+        "pairs": [
+          {
+            "block": 1,
+            "default_ms": 8.975,
+            "lavd_ms": 4.419,
+            "drop": 50.76,
+            "hit": true,
+            "roundtrip_ms": 1706.78
+          },
+          {
+            "block": 2,
+            "default_ms": 7.6,
+            "lavd_ms": 6162.992,
+            "drop": -80992.0,
+            "hit": false,
+            "roundtrip_ms": 1702.06
+          },
+          {
+            "block": 3,
+            "default_ms": 8.787,
+            "lavd_ms": 2459.078,
+            "drop": -27885.41,
+            "hit": false,
+            "roundtrip_ms": 1704.76
+          },
+          {
+            "block": 4,
+            "default_ms": 6.559,
+            "lavd_ms": 5391.266,
+            "drop": -82096.46,
+            "hit": false,
+            "roundtrip_ms": 1711.13
+          },
+          {
+            "block": 5,
+            "default_ms": 8.485,
+            "lavd_ms": 4800.898,
+            "drop": -56481.0,
+            "hit": false,
+            "roundtrip_ms": 1699.93
+          }
+        ]
+      }
+    },
+    "E6": {
+      "tool": "risk_gate",
+      "args": {},
+      "data": {
+        "request": {
+          "objective": "balanced",
+          "scene": "mixed",
+          "max_loss_pct": 5.0
+        },
+        "candidate": "fg.weight.v402",
+        "blockers": [],
+        "action": "simulate",
+        "execution": false,
+        "rationale": "仅建议在同类混合负载下模拟动态保护，保留退化回退。",
+        "cpu": "双核 CPU 初筛 0/4 项入围，净收益扣除预设加载成本，未扣恢复。",
+        "rpc": "六核 LAVD 仅 1/5 组 P99 降幅达到 15%，禁止外推。",
+        "scheduler": "default",
+        "scx_action": "hold"
+      }
+    }
+  },
+  "citations": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+  ]
+}

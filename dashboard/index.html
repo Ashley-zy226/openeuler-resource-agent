@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EulerScope · 调度观测</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:26px;background:#0c131d;color:#e7eef7;font:15px/1.6 system-ui,"Microsoft YaHei";font-variant-numeric:tabular-nums}
+header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #273445;padding-bottom:18px}strong{font-size:23px;letter-spacing:-1px}em{color:#59dec0;font-style:normal}small,p,label{color:#a5b5c9}h1{font-size:26px;margin:24px 0 4px}h2{font-size:16px;margin:0}
+nav{margin:18px 0}button,select{border-radius:7px;padding:10px 16px;background:#192637;border:1px solid #37475b;color:inherit;cursor:pointer;font:inherit}
+button{background:#65e1c1;color:#09231f;font-weight:700;min-width:106px}
+article,section{border:1px solid #283648;border-radius:12px;background:#121e2c;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+b{display:block;font-size:28px;font-weight:600}svg{width:100%;display:block;margin-top:12px}input{width:100%;accent-color:#5ddfc1}
+#log{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+#log div{border-left:3px solid #62dfbf;padding:10px;background:#172535}
+#log .off{border-color:#8eaff9}#badge{color:#ffcb7d;border:1px solid #76532e;padding:4px 12px;border-radius:20px}
+@media(max-width:720px){body{padding:12px}.cards,#log{grid-template-columns:1fr 1fr}section,article{padding:12px}b{font-size:22px}svg{min-height:150px}nav{gap:6px}}
+</style>
+<header><strong><em>◈</em> EulerScope <small> / 5.2.0</small></strong><span id="badge"></span></header>
+<!--PLANNER-->
+<h1 id="replayTitle">前台延迟与动态保护</h1>
+<div class="flex"><label id="status"></label><small>200 ms / 窗 · 前台 CPU 权重 100 ⇄ 1000</small></div>
+<nav id="controls"><select id="group" aria-label="数据集"></select><div class="flex"><select id="speed" aria-label="回放速度"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select><button id="play">重新播放</button></div></nav>
+<div class="cards"><article><label>窗口 P99 · ms</label><b id="lat"></b></article><article><label>后台 CPU · 核</label><b id="cpu"></b></article><article><label>前台权重</label><b id="weight"></b></article><article><label>待完成请求</label><b id="pending"></b></article></div>
+<section><div class="flex"><h2>15 秒观测轨迹</h2><small><em>━ 窗口 P99</em>　蓝色底纹 · 高权重生效期</small></div>
+<svg id="chart" viewBox="0 0 960 230" role="img" aria-label="各窗口延迟与保护区间"></svg>
+<input id="seek" type="range" min="1" max="75" value="75" aria-label="选择窗口">
+<div class="flex"><em id="pos"></em><small id="detail"></small></div></section>
+<h2 style="margin-top:22px">权重变化记录</h2><div id="log"></div>
+<p>时间按观测窗口结束位置标记。窗口 P99 仅统计当窗已完成的请求，不能代替正式实验的分段 P99。蓝色底纹按窗口结束后的权重绘制。</p>
+<script>
+const data=/*DATA*/null,$=id=>document.getElementById(id),live=!!data.trial
+let rows=[],i=0,timer=null
+function draw(){
+ const r=rows[i-1],a=rows.slice(0,i),top=Math.max(2,Math.ceil(Math.max(...rows.map(x=>x.p99||0))))
+ $('lat').textContent=r?.p99?.toFixed(3)??'—';$('cpu').textContent=r?.busy.toFixed(2)??'—'
+ $('weight').textContent=r?.weight??'—';$('pending').textContent=r?.pending??'—'
+ $('pos').textContent=i+' / 75 窗　'+(i/5).toFixed(1)+' s'
+ $('detail').textContent=r?'决策 '+r.reason+'　完成样本 '+r.samples+'　超期 '+r.misses:'等待数据'
+ const X=n=>42+n*12,Y=v=>194-v/top*174
+ let svg=''
+ for(let n=0;n<=4;n++){let y=Y(n*top/4);svg+='<path stroke="#304154" d="M42 '+y+'h900"/><text fill="#9bacc2" y="'+(y+5)+'" x="0">'+(n*top/4).toFixed(1)+'</text>'}
+ for(let n=0;n<=75;n+=15)svg+='<text fill="#9bacc2" text-anchor="middle" x="'+X(n)+'" y="222">'+n/5+'s</text>'
+ let path='',pen='M'
+ a.forEach((v,n)=>{if(v.weight===1000&&n<74)svg+='<rect x="'+X(n+1)+'" y="20" width="12" height="174" fill="#639af9" opacity=".19"/>'
+ if(v.p99==null){pen='M';return}path+=pen+X(n+1)+' '+Y(v.p99);pen='L'})
+ $('chart').innerHTML=svg+'<path d="'+path+'" stroke="#60e2bd" stroke-width="2.5" fill="none"/><path stroke="#d4e4fa" stroke-dasharray="4 5" d="M'+X(i)+' 20v174"/>'
+ $('seek').value=Math.max(1,i);$('log').replaceChildren()
+ for(const v of a.filter(x=>x.changed)){const el=document.createElement('div');el.className=v.weight===100?'off':'';el.textContent=(v.window/5).toFixed(1)+' s · '+(v.weight===100?'恢复':'保护')+' '+v.weight+' · '+v.reason;$('log').append(el)}
+ if(!$('log').children.length)$('log').textContent='当前区间无权重变化'
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent=i===75?'重新播放':'播放'}
+function start(){if(i===75)i=0;$('play').textContent='暂停';timer=setInterval(()=>{i++;draw();if(i===75)pause()},200/Number($('speed').value))}
+if(live){
+ $('controls').style.display='none';$('seek').hidden=true;$('badge').textContent='只读日志 · 第 '+data.trial+' 轮'
+ $('status').textContent='等待事件文件 · 已有记录将从头显示';draw()
+ const stream=new EventSource('/events')
+ stream.onmessage=e=>{const v=JSON.parse(e.data);if(v.end||v.stop){stream.close();$('status').textContent=v.end?'75 窗接收完成 · 终态待独立核验':'STOP · 日志异常或试验中止';return}
+ rows.push(v);i=rows.length;$('status').textContent='读取来宾 events.jsonl · 含历史积存记录';draw()}
+ stream.onerror=()=>{stream.close();$('status').textContent='连接已断开 · 停止接收'}
+}else{
+ $('badge').textContent='历史实测输入 · 模拟回放'
+ for(const k of Object.keys(data))$('group').add(new Option((k.startsWith('block')?'V4.0.2 正式实验':'EulerScope 联调')+' · 第 '+k.split('-')[1]+' 组',k))
+ $('group').onchange=()=>{rows=data[$('group').value];i=75;pause();draw();$('status').textContent='只读回放 · 不执行内核操作'}
+ $('seek').oninput=e=>{i=Number(e.target.value);pause();draw()}
+ $('play').onclick=()=>timer?pause():start()
+ $('speed').onchange=()=>{if(timer){pause();start()}}
+ $('group').onchange()
+ showPlans(/*PLANS*/null)
+}
+</script></html>

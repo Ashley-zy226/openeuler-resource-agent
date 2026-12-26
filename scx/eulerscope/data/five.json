@@ -1,0 +1,726 @@
+[
+  {
+    "activity": {
+      "active_policy": "default",
+      "foreground_releases": 0,
+      "logical_cpus": 2,
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596156837",
+      "window_ms": 1000
+    },
+    "application": {
+      "active_policy": "default",
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596156837",
+      "scene": "cpu",
+      "throughput_mib_s": 3422.625,
+      "window_ms": 1000,
+      "workers": 2
+    },
+    "decision": {
+      "action": "abstain",
+      "candidate": null,
+      "confirmed_windows": 0,
+      "estimated_net_pct": null,
+      "horizon_ms": 15000,
+      "reason": "scene_unconfirmed",
+      "reset": true,
+      "scores": {},
+      "target": null
+    },
+    "sample": {
+      "active_policy": "default",
+      "cgroup_stats": null,
+      "perf_feedback": {
+        "cpu_psi_some_pct": 1.18,
+        "sched_lat_p99_us": null,
+        "sched_lat_samples": 0
+      },
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596156837",
+      "schema_version": "1.1",
+      "ts_ms": 1797596156837,
+      "window_ms": 1000,
+      "workload_features": {
+        "cpu_util": 1.0,
+        "ctxt_per_s": 42,
+        "iowait_pct": 0.0,
+        "runq_len_avg": 3.0,
+        "voluntary_ctxt_ratio": null
+      }
+    }
+  },
+  {
+    "activity": {
+      "active_policy": "default",
+      "foreground_releases": 0,
+      "logical_cpus": 2,
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596157839",
+      "window_ms": 1000
+    },
+    "application": {
+      "active_policy": "default",
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596157839",
+      "scene": "cpu",
+      "throughput_mib_s": 3601.375,
+      "window_ms": 1000,
+      "workers": 2
+    },
+    "decision": {
+      "action": "wait",
+      "block_ids": [
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312
+      ],
+      "candidate": null,
+      "confirmed_windows": 0,
+      "estimated_net_pct": null,
+      "horizon_ms": 15000,
+      "learned": {
+        "baseline": null,
+        "baseline_reason": "keep_current",
+        "candidate": null,
+        "predictions_pct": {},
+        "reason": "missing_or_unstable_features"
+      },
+      "reason": "missing_or_unstable_features",
+      "reset": false,
+      "scores": {
+        "default": {
+          "block_gains_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": 0.0,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "reference"
+          },
+          "cost_ms": 0,
+          "metric": "throughput",
+          "net_gain_pct": 0.0,
+          "raw_gain_pct": 0.0,
+          "rejected": []
+        },
+        "scx_lavd": {
+          "block_gains_pct": [
+            -18.5000126475,
+            -4.1879143593,
+            -4.8142386424,
+            -6.2549543791,
+            -3.9334328107,
+            -23.061481453,
+            -19.6649878618,
+            -5.3208160624,
+            -7.0107396926,
+            -4.7154603506,
+            -20.8039185465,
+            -6.7994105078
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -19.6649878618,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 754,
+          "metric": "throughput",
+          "net_gain_pct": -6.52718244345,
+          "raw_gain_pct": -1.5799337815,
+          "rejected": []
+        },
+        "scx_rusty": {
+          "block_gains_pct": [
+            -14.1131113074,
+            -0.7035143499,
+            -7.9123744678,
+            -7.5328818111,
+            -0.2668680564,
+            -12.677946506,
+            -13.5805666942,
+            -13.38489973,
+            -12.168954394,
+            -0.8685837818,
+            -1.4212832864,
+            -1.0128736497
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -13.38489973,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 323,
+          "metric": "throughput",
+          "net_gain_pct": -7.72262813945,
+          "raw_gain_pct": -5.6918595144,
+          "rejected": []
+        }
+      },
+      "target": null
+    },
+    "sample": {
+      "active_policy": "default",
+      "cgroup_stats": null,
+      "perf_feedback": {
+        "cpu_psi_some_pct": 0.96,
+        "sched_lat_p99_us": null,
+        "sched_lat_samples": 0
+      },
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596157839",
+      "schema_version": "1.1",
+      "ts_ms": 1797596157839,
+      "window_ms": 1000,
+      "workload_features": {
+        "cpu_util": 1.0,
+        "ctxt_per_s": 47,
+        "iowait_pct": 0.0,
+        "runq_len_avg": 3.0,
+        "voluntary_ctxt_ratio": null
+      }
+    }
+  },
+  {
+    "activity": {
+      "active_policy": "default",
+      "foreground_releases": 0,
+      "logical_cpus": 2,
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596158844",
+      "window_ms": 1000
+    },
+    "application": {
+      "active_policy": "default",
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596158844",
+      "scene": "cpu",
+      "throughput_mib_s": 3613.6875,
+      "window_ms": 1000,
+      "workers": 2
+    },
+    "decision": {
+      "action": "hold",
+      "block_ids": [
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312
+      ],
+      "candidate": null,
+      "confirmed_windows": 0,
+      "estimated_net_pct": null,
+      "horizon_ms": 15000,
+      "learned": {
+        "baseline": null,
+        "baseline_reason": "keep_current",
+        "candidate": null,
+        "nearest_distance": 0.029146345659516015,
+        "predictions_pct": {
+          "scx_lavd": -10.578724991625261,
+          "scx_rusty": -7.357237484153188
+        },
+        "reason": "keep_current"
+      },
+      "reason": "keep_current",
+      "reset": false,
+      "scores": {
+        "default": {
+          "block_gains_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": 0.0,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "reference"
+          },
+          "cost_ms": 0,
+          "metric": "throughput",
+          "net_gain_pct": 0.0,
+          "raw_gain_pct": 0.0,
+          "rejected": []
+        },
+        "scx_lavd": {
+          "block_gains_pct": [
+            -18.5000126475,
+            -4.1879143593,
+            -4.8142386424,
+            -6.2549543791,
+            -3.9334328107,
+            -23.061481453,
+            -19.6649878618,
+            -5.3208160624,
+            -7.0107396926,
+            -4.7154603506,
+            -20.8039185465,
+            -6.7994105078
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -19.6649878618,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 754,
+          "metric": "throughput",
+          "net_gain_pct": -6.52718244345,
+          "raw_gain_pct": -1.5799337815,
+          "rejected": []
+        },
+        "scx_rusty": {
+          "block_gains_pct": [
+            -14.1131113074,
+            -0.7035143499,
+            -7.9123744678,
+            -7.5328818111,
+            -0.2668680564,
+            -12.677946506,
+            -13.5805666942,
+            -13.38489973,
+            -12.168954394,
+            -0.8685837818,
+            -1.4212832864,
+            -1.0128736497
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -13.38489973,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 323,
+          "metric": "throughput",
+          "net_gain_pct": -7.72262813945,
+          "raw_gain_pct": -5.6918595144,
+          "rejected": []
+        }
+      },
+      "target": null
+    },
+    "sample": {
+      "active_policy": "default",
+      "cgroup_stats": null,
+      "perf_feedback": {
+        "cpu_psi_some_pct": 0.96,
+        "sched_lat_p99_us": null,
+        "sched_lat_samples": 0
+      },
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596158844",
+      "schema_version": "1.1",
+      "ts_ms": 1797596158844,
+      "window_ms": 1000,
+      "workload_features": {
+        "cpu_util": 1.0,
+        "ctxt_per_s": 92,
+        "iowait_pct": 0.0,
+        "runq_len_avg": 3.0,
+        "voluntary_ctxt_ratio": null
+      }
+    }
+  },
+  {
+    "activity": {
+      "active_policy": "default",
+      "foreground_releases": 0,
+      "logical_cpus": 2,
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596159845",
+      "window_ms": 1000
+    },
+    "application": {
+      "active_policy": "default",
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596159845",
+      "scene": "cpu",
+      "throughput_mib_s": 3648.0625,
+      "window_ms": 1000,
+      "workers": 2
+    },
+    "decision": {
+      "action": "hold",
+      "block_ids": [
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312
+      ],
+      "candidate": null,
+      "confirmed_windows": 0,
+      "estimated_net_pct": null,
+      "horizon_ms": 15000,
+      "learned": {
+        "baseline": null,
+        "baseline_reason": "keep_current",
+        "candidate": null,
+        "nearest_distance": 0.0,
+        "predictions_pct": {
+          "scx_lavd": -10.857137522295417,
+          "scx_rusty": -8.093597551046859
+        },
+        "reason": "keep_current"
+      },
+      "reason": "keep_current",
+      "reset": false,
+      "scores": {
+        "default": {
+          "block_gains_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": 0.0,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "reference"
+          },
+          "cost_ms": 0,
+          "metric": "throughput",
+          "net_gain_pct": 0.0,
+          "raw_gain_pct": 0.0,
+          "rejected": []
+        },
+        "scx_lavd": {
+          "block_gains_pct": [
+            -18.5000126475,
+            -4.1879143593,
+            -4.8142386424,
+            -6.2549543791,
+            -3.9334328107,
+            -23.061481453,
+            -19.6649878618,
+            -5.3208160624,
+            -7.0107396926,
+            -4.7154603506,
+            -20.8039185465,
+            -6.7994105078
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -19.6649878618,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 754,
+          "metric": "throughput",
+          "net_gain_pct": -6.52718244345,
+          "raw_gain_pct": -1.5799337815,
+          "rejected": []
+        },
+        "scx_rusty": {
+          "block_gains_pct": [
+            -14.1131113074,
+            -0.7035143499,
+            -7.9123744678,
+            -7.5328818111,
+            -0.2668680564,
+            -12.677946506,
+            -13.5805666942,
+            -13.38489973,
+            -12.168954394,
+            -0.8685837818,
+            -1.4212832864,
+            -1.0128736497
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -13.38489973,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 323,
+          "metric": "throughput",
+          "net_gain_pct": -7.72262813945,
+          "raw_gain_pct": -5.6918595144,
+          "rejected": []
+        }
+      },
+      "target": null
+    },
+    "sample": {
+      "active_policy": "default",
+      "cgroup_stats": null,
+      "perf_feedback": {
+        "cpu_psi_some_pct": 0.79,
+        "sched_lat_p99_us": null,
+        "sched_lat_samples": 0
+      },
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596159845",
+      "schema_version": "1.1",
+      "ts_ms": 1797596159845,
+      "window_ms": 1000,
+      "workload_features": {
+        "cpu_util": 1.0,
+        "ctxt_per_s": 53,
+        "iowait_pct": 0.0,
+        "runq_len_avg": 3.0,
+        "voluntary_ctxt_ratio": null
+      }
+    }
+  },
+  {
+    "activity": {
+      "active_policy": "default",
+      "foreground_releases": 0,
+      "logical_cpus": 2,
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596160847",
+      "window_ms": 1000
+    },
+    "application": {
+      "active_policy": "default",
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596160847",
+      "scene": "cpu",
+      "throughput_mib_s": 3633.75,
+      "window_ms": 1000,
+      "workers": 2
+    },
+    "decision": {
+      "action": "hold",
+      "block_ids": [
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312
+      ],
+      "candidate": null,
+      "confirmed_windows": 0,
+      "estimated_net_pct": null,
+      "horizon_ms": 15000,
+      "learned": {
+        "baseline": null,
+        "baseline_reason": "keep_current",
+        "candidate": null,
+        "nearest_distance": 0.0,
+        "predictions_pct": {
+          "scx_lavd": -10.857137522295417,
+          "scx_rusty": -8.093597551046859
+        },
+        "reason": "keep_current"
+      },
+      "reason": "keep_current",
+      "reset": false,
+      "scores": {
+        "default": {
+          "block_gains_pct": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": 0.0,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "reference"
+          },
+          "cost_ms": 0,
+          "metric": "throughput",
+          "net_gain_pct": 0.0,
+          "raw_gain_pct": 0.0,
+          "rejected": []
+        },
+        "scx_lavd": {
+          "block_gains_pct": [
+            -18.5000126475,
+            -4.1879143593,
+            -4.8142386424,
+            -6.2549543791,
+            -3.9334328107,
+            -23.061481453,
+            -19.6649878618,
+            -5.3208160624,
+            -7.0107396926,
+            -4.7154603506,
+            -20.8039185465,
+            -6.7994105078
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -19.6649878618,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 754,
+          "metric": "throughput",
+          "net_gain_pct": -6.52718244345,
+          "raw_gain_pct": -1.5799337815,
+          "rejected": []
+        },
+        "scx_rusty": {
+          "block_gains_pct": [
+            -14.1131113074,
+            -0.7035143499,
+            -7.9123744678,
+            -7.5328818111,
+            -0.2668680564,
+            -12.677946506,
+            -13.5805666942,
+            -13.38489973,
+            -12.168954394,
+            -0.8685837818,
+            -1.4212832864,
+            -1.0128736497
+          ],
+          "confidence": {
+            "blocks": 12,
+            "level": 0.9,
+            "lower_bound_pct": -13.38489973,
+            "mixed_signs": false,
+            "positive_blocks": 0,
+            "qualifying_blocks": 0,
+            "rank": 3,
+            "required_blocks": 5,
+            "status": "below_threshold"
+          },
+          "cost_ms": 323,
+          "metric": "throughput",
+          "net_gain_pct": -7.72262813945,
+          "raw_gain_pct": -5.6918595144,
+          "rejected": []
+        }
+      },
+      "target": null
+    },
+    "sample": {
+      "active_policy": "default",
+      "cgroup_stats": null,
+      "perf_feedback": {
+        "cpu_psi_some_pct": 0.79,
+        "sched_lat_p99_us": null,
+        "sched_lat_samples": 0
+      },
+      "sample_id": "2d8916506149468a8fbbc72bf5b350a4:1797596160847",
+      "schema_version": "1.1",
+      "ts_ms": 1797596160847,
+      "window_ms": 1000,
+      "workload_features": {
+        "cpu_util": 1.0,
+        "ctxt_per_s": 43,
+        "iowait_pct": 0.0,
+        "runq_len_avg": 3.0,
+        "voluntary_ctxt_ratio": null
+      }
+    }
+  }
+]

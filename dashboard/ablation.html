@@ -1,0 +1,96 @@
+<style>
+#study{margin:28px 0 32px;scroll-margin-top:12px}
+#study .controls{display:flex;gap:8px;flex-wrap:wrap}
+#study select{max-width:100%;font-size:14px}
+#study .scroll{overflow:auto}
+#study table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;white-space:nowrap}
+#study th,#study td{border-bottom:1px solid #2c3b51;padding:7px 12px}
+#study th{color:#a5bad0;font-weight:500}
+#study th:first-child,#study td:first-child{text-align:left}
+#study .bad{color:#ffb589}
+#study .good{color:#6ce2c7}
+#study tr.chosen{background:#19374a}
+#study button{border:none;color:#c0ddfc;background:transparent;min-width:0;padding:4px 0}
+#study button:hover{text-decoration:underline}
+#study button[aria-pressed=true]{color:#69edcd}
+#study #walk{background:#101c2b;border-left:3px solid #72d9c1;padding:15px;margin-top:18px}
+#study #story{font-size:16px;color:#daeafa}
+#study #order{font-size:14px}
+#study #steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#study #steps button{flex:1 1 90px;background:#23344c;font-weight:500;padding:7px 5px;line-height:1.7}
+#study #steps button.selected{background:#153f3b;color:#73e4cd}
+#study #steps button.violation{background:#442d29;color:#ffbb8b}
+#study #steps button[aria-pressed=true]{outline:2px solid #a4d2ff}
+#study #steps span{display:block;font-size:12px}
+#study #detailStudy{white-space:pre-line}
+#study h2{font-size:21px;margin:0}
+#study h3{font-size:16px;margin:0}
+#study #studyLegend{display:block;margin-top:10px}
+</style>
+<section id="study">
+<div class="flex"><h2>风险感知策略选择 · 离线消融</h2>
+<div class="controls"><select id="sceneStudy" aria-label="消融实验批次"></select>
+<select id="lossStudy" aria-label="消融吞吐预算"><option value="5">损失预算 5%</option><option value="1">损失预算 1%</option></select></div></div>
+<p id="story" aria-live="polite"></p>
+<small id="basis"></small>
+<div class="scroll"><table><thead><tr><th>方案 · 点击复查</th><th>采用候选</th><th>P99 降幅均值</th><th>最差降幅</th><th>退化 &gt;5%</th><th>超预算</th><th>错过改善</th></tr></thead><tbody id="variants"></tbody></table></div>
+<small id="studyLegend">自适应方案用此前的完整配对选下一组。保持基线计 0%，负降幅表示退化。错过改善仅看 P99，不考虑预算。候选、基线均来自历史实测。</small>
+<div id="walk">
+<h3 id="methodStudy"></h3>
+<div id="steps"></div>
+<div id="detailStudy"></div>
+<p id="order"></p>
+</div>
+<small>上方规划查看整批证据。这里从零开始逐组复盘，每轮后均揭示两种策略的实测结果。顺序分析重排已有区组，未新增实测，不能估计线上成功率。</small>
+</section>
+<script>
+(function(study){
+ const get=id=>document.getElementById(id)
+ const txt=(id,v)=>get(id).textContent=v
+ const percent=v=>v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'
+ const reason={cold:'尚无历史配对',support:'历史不足 5 组',nonpositive:'历史收益未转正',benefit:'历史改善不够稳定',tail:'曾退化超过 5%',budget:'曾超出吞吐预算',deadline:'超期条件未满足或缺测'}
+ const scene=get('sceneStudy'), budget=get('lossStudy')
+ for(const [k,v] of Object.entries(study.scenes))scene.add(new Option(v.label,k))
+ function render(key='full'){
+  const batch=study.scenes[scene.value], b=budget.value, n=batch.pairs.length
+  const set=batch.budgets[b], full=set.full, other=set.no_support, method=set[key]
+  txt('basis','基线 '+batch.base+'  /  候选 '+batch.candidate+'　·　后台吞吐取'+batch.bg_phase+'阶段　·　共 '+n+' 组')
+  txt('story','完整策略选择 '+full.taken+'/'+n+' 组，P99 降幅均值 '+percent(full.mean_drop)+'，超预算 '+full.over_budget+' 组。去掉样本门槛后选择 '+other.taken+' 组，平均降幅 '+percent(other.mean_drop)+'，退化超过 5% 的有 '+other.regressions+' 组。')
+  const body=get('variants');body.replaceChildren()
+  for(const [id,label] of Object.entries(study.methods)){
+   const row=body.insertRow(), r=set[id], btn=document.createElement('button')
+   btn.textContent=label;btn.setAttribute('aria-pressed',String(key===id));btn.onclick=()=>render(id)
+   if(key===id)row.className='chosen'
+   row.insertCell().append(btn)
+   for(const [i,v] of [r.taken+'/'+n,r.mean_drop,r.worst_drop,r.regressions,r.over_budget,r.skipped_positive].entries()){
+    const cell=row.insertCell()
+    cell.textContent=i===1||i===2?percent(v):v
+    if(i===1||i===2)cell.className=v<0?'bad':v>0?'good':''
+    else if((i===3||i===4)&&v)cell.className='bad'
+   }
+  }
+  const steps=get('steps');steps.replaceChildren()
+  txt('methodStudy',study.methods[key]+' · 点击区组查看决策依据')
+  function focus(i){
+   const t=method.trace[i],p=batch.pairs[i]
+   Array.from(steps.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)))
+   const why=t.blocked.length?t.blocked.map(x=>reason[x]).join('、'):key==='always'||key==='base'?'固定对照':'满足该方案条件'
+   const cost=t.cost_ms===null?'':'  ·  基线 '+p.base_ms+' ms，候选 '+p.candidate_ms+' ms，选中方案的往返耗时 '+t.cost_ms.toFixed(2)+' ms'
+   txt('detailStudy','决策前　已知 '+t.history+' 组，'+why+'，选择 '+(t.take?batch.candidate:batch.base)+'。\n揭示本组　候选 P99 降幅 '+percent(p.p99_drop)+'，后台吞吐变化 '+percent(-p.loss)+cost+'。')
+  }
+  for(const [i,t] of method.trace.entries()){
+   const btn=document.createElement('button'), value=document.createElement('span')
+   btn.textContent=(i+1)+' · '+(t.take?batch.candidate:batch.base)
+   value.textContent=percent(t.drop);btn.append(value)
+   btn.className=t.loss>Number(b)||t.drop< -5?'violation':t.take?'selected':''
+   btn.onclick=()=>focus(i);steps.append(btn)
+  }
+  const failure=method.trace.findIndex(t=>t.loss>Number(b)||t.drop< -5)
+  focus(failure>=0?failure:Math.max(0,method.trace.findIndex(t=>t.take)))
+  const sens=batch.sensitivity[b][key]
+  txt('order',sens?'重排 '+sens.orders.toLocaleString('zh-CN')+' 种顺序，平均降幅范围 '+percent(sens.min_mean)+' 到 '+percent(sens.max_mean)+'。其中 '+sens.unsafe_orders+' 种出现过超预算或 P99 退化超过 5%。':'选择「完整风险选择」或「去掉样本门槛」可查看全部区组排列的敏感性。')
+ }
+ scene.onchange=budget.onchange=()=>render()
+ render()
+})(/*STUDY*/null)
+</script>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>EulerScope · 调度决策回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162d36;background:#f3f6f6;font:14px/1.5 system-ui,"PingFang SC",sans-serif}
+header,nav,.row,.tiles,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#102d37;color:white;padding:17px max(4%,calc((100% - 1220px)/2));font-size:19px;font-weight:700}
+header small{margin-left:auto;color:#9cd8cd;font:13px monospace}header span{font-size:14px;color:#aac5cc;font-weight:400}
+main{max-width:1296px;margin:26px auto;padding:0 3% 30px}nav{gap:6px;margin-bottom:22px}
+button{cursor:pointer;font:inherit;color:inherit;background:white;border:1px solid #cedcdd;padding:7px 12px;border-radius:7px}
+button:hover{border-color:#008579}button[aria-pressed=true],#play{color:white;background:#12675f;border-color:#12675f}
+button:focus-visible,input:focus-visible{outline:3px solid #e6a937}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:16px}
+p,small{color:#506771}#badge{font-weight:bold;color:#006860;background:#d8efeb;padding:4px 10px;border-radius:5px}
+#note{margin:5px 0 18px}.tiles{align-items:stretch;margin-bottom:15px}
+article,.tile{background:white;border:1px solid #dbe5e5;border-radius:12px;padding:18px}
+.tile{flex:1;min-width:130px;color:#536972;padding:12px 17px}
+.tile b{display:block;color:#142e3a;font:600 22px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(290px,1fr);gap:14px;margin-bottom:14px}
+.grid article{min-width:0}.end{margin-left:auto}#graph{height:222px;width:100%;display:block;cursor:crosshair}
+#slider{flex:1;min-width:65px;accent-color:#087969}#policy{display:flex;border-radius:4px;overflow:hidden;height:14px;margin:2px 0 16px}
+#policy i{flex:1}#details div{display:flex;justify-content:space-between;gap:9px;border-bottom:1px solid #edf1f2;padding:8px 0}
+#details b{max-width:70%;overflow-wrap:anywhere;text-align:right}#details span{color:#58707b}
+.actions{margin:12px 0}.actions button{font-size:13px}.actions button.active{border-color:#008579;background:#e6f7f2}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;padding:15px;background:#f6f8f9}
+summary{cursor:pointer;color:#186a64}footer{padding:16px 0;font-size:12px;color:#52666d}
+@media(max-width:800px){.grid{grid-template-columns:1fr}header{font-size:17px}header small{margin-left:0}.tile{min-width:43%}.tile b{font-size:18px}article{padding:12px}nav button{font-size:13px;padding:6px 9px}h1{font-size:21px}}
+</style>
+<header><svg width="32" height="27" viewBox="0 0 32 27" aria-hidden="true"><path d="M1 16h7l5-12 6 20 5-13 3 5h5" fill="none" stroke="#6fe8cf" stroke-width="3"/></svg>EulerScope <span>调度决策回放</span><small id="version"></small></header>
+<main>
+<nav id="tabs" aria-label="运行记录"></nav>
+<div class="row"><span id="badge"></span><h1 id="title"></h1></div><p id="note"></p>
+<div class="tiles" id="metrics"></div>
+<div class="grid"><article>
+<div class="row"><h2>负载与策略</h2><small class="end">CPU 使用率 · 每窗 1 秒</small></div>
+<svg id="graph" role="img" aria-label="CPU 使用率变化"></svg>
+<div class="row" style="margin-bottom:8px"><small>采样策略</small><small id="legend" class="end"></small></div>
+<div id="policy"></div>
+<div class="row"><button id="play">播放</button><input type="range" id="slider" min="1" aria-label="选择窗口"><b id="idx"></b></div>
+</article>
+<article><div class="row"><h2>决策依据</h2><small class="end" id="scene"></small></div><div id="details"></div></article></div>
+<article><h2>关键事件</h2><div class="actions" id="actions"></div>
+<details><summary>检查当前窗口与原始回执</summary><pre id="evidence"></pre></details></article>
+<article id="paired" hidden style="margin-top:14px;overflow:auto">
+<h2>CPU v1 · 六组独立留出复算</h2>
+<p>401～406 校时前历史数据，仅作来宾侧固定策略比较。按 15 秒持有期扣除预设加载成本，未计识别和恢复开销。学习路由为离线估计。</p>
+<table style="width:100%;min-width:665px;margin-top:10px;text-align:right;font-variant-numeric:tabular-nums">
+<thead><tr><th>区组</th><th>默认 MiB/s</th><th>rusty 净收益</th><th>LAVD 净收益</th><th>模型选择</th><th>估计净收益</th></tr></thead><tbody id="blocks"></tbody></table>
+</article>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="run">__PAYLOAD__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {summary,tracks}=JSON.parse($("run").textContent);
+const colors={default:"#acc1c9",scx_rusty:"#087d72",scx_lavd:"#7664be",cgroup_throttled:"#1d70b8",unknown:"#dfa137"};
+const names={insufficient_session_time:"剩余时间不足，取消加载",end_of_session:"会话结束，恢复默认",shadow_only:"预演结束，未发送请求",healthy:"运行正常",switch_result:"收到切换回执",duplicate_or_stale:"跨窗或过期，跳过",unknown:"未知",scene_unconfirmed:"场景待确认",missing_or_unstable_features:"等待完整三窗",keep_current:"保持当前策略",initial_pass:"通过收益与成本检查",recheck_pass:"复评通过，允许加载",load_verified:"已确认加载",workload_end:"计算阶段结束",scene_change:"负载场景变化，恢复默认",default_verified:"确认恢复默认",load_failed_default:"加载失败，已回默认",performance_loss:"连续吞吐下降",safety_alarm:"触发性能保护",telemetry_lost:"反馈缺失，安全恢复",incomplete_feedback:"单窗反馈缺失，观察中",check_original:"查询原请求",unresolved_request:"请求未确认，停止",restore_failed:"恢复失败，停止",unverified_result:"回执未通过核验，停止",ownership_changed:"策略或归属外部变化，停止",duration_cold_start:"阶段历史不足",cost_cold_start:"切换成本样本不足",baseline_warmup:"等待吞吐基线预热",too_short:"剩余预期时长不足",worthwhile:"收益覆盖往返成本",insufficient_raw_gain:"原始收益不足",out_of_distribution:"超出训练覆盖范围",confirmed_policy_change:"连续窗口确认",policy_already_matches:"已是目标策略",minimum_residency:"等待最短驻留",awaiting_confirmation:"等待连续确认",observe_after_switch:"切换后观察",verify_default:"核实默认策略",missing_or_unaligned_activity:"缺少对齐的应用活动",missing_or_unaligned_feedback:"缺少对齐的应用反馈",release_count_mismatch:"前台发布数不匹配",scene_mismatch:"场景标签不一致",cpu_count_mismatch:"逻辑核数不匹配",worker_count_mismatch:"工作进程数不匹配",roundtrip_completed:"往返完成",roundtrip_aborted:"往返中断",cleanup_requested:"异常收尾恢复",handoff:"交接核验",not_cpu:"非计算场景",not_default:"已切入候选策略，监控中",context_changed:"负载上下文变化",already_recommended:"维持候选推荐，等待放行",unsupported_scene:"场景未纳入当前模型",insufficient_training_blocks:"训练区组不足",insufficient_gain:"估计净收益不足",learned_gain_too_low:"模型预测净收益不足",learned_tie:"候选预测并列，保持默认",upstream_veto:"上游置信或收益否决",memory_backoff:"负收益记忆退避中",memory_penalty:"历史亏损降权否决",guard:"保护中",suspect:"单窗指标越界，观察中",default_degraded:"默认策略下指标越界",unconfirmed_feedback_change:"反馈阶段变化待确认",suggest_restore:"保护建议恢复默认",pending:"切换请求处理中",alarm_pending:"加载期间告警待恢复",decision:"规则判断",window_reset:"采样间隔重置确认",cooldown:"冷却中",loss_watch:"观察负收益",wait_recheck:"等待重评",learned_improve:"模型建议切换",insufficient_confidence:"置信度不足",manual_check:"需人工核对",partial_window:"跨切换窗口",load:"加载",restore:"恢复",switch_timeout:"等待超时",switch_result_unknown:"切换结果未确认",switch_requested:"发起请求",ebpf_wakeup_contention:"eBPF 唤醒争用超限，限制后台 cgroup",throttled_healthy:"限流生效，唤醒 P99 已回落",contention_cleared:"跨组争用解除，恢复默认配额",background_starvation_guard:"后台算力触及下限，保护回退",starvation_watch:"观察后台算力下限",ebpf_telemetry_lost:"eBPF 探针中断，安全恢复默认",incomplete_ebpf_window:"单窗探针样本不足，观察中",ebpf_hook_detached:"eBPF 探针未挂载",insufficient_ebpf_samples:"探针样本少于 50，小样本保护",low_contention:"无跨组唤醒争用",latency_within_target:"唤醒 P99 在目标内",observe_before_reset:"恢复前连续确认",group_mismatch:"受控组名不匹配",cgroup_requested:"发起 cgroup 请求",cgroup_result:"收到 cgroup 回执",cgroup_timeout:"cgroup 等待软超时",cgroup_result_unknown:"cgroup 结果未知",cgroup_fault_recovered:"写入故障，已原子回滚默认",cgroup_fault_blocked:"写入故障未恢复，阻断",set:"限流降权",reset:"恢复默认配额"};
+const label=x=>names[x]||x||"—",pct=x=>Number.isFinite(x)?(x>0?"+":"")+x.toFixed(2)+"%":"—";
+let current,index,timer;
+function node(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="播放"}
+function select(key){
+ stop();current=tracks[key];const [type,title,note]=current.labels;
+ $("title").textContent=title;$("note").textContent=note;$("badge").textContent=type;
+ $("badge").style.color=type==="合成模拟"?"#734d06":"#006860";$("badge").style.background=type==="合成模拟"?"#ffedc9":"#d8efeb";
+ for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.track===key);
+ const rows=current.windows;
+ $("slider").max=rows.length;
+ const states=rows.map(r=>r.sample.active_policy||"unknown");
+ $("policy").replaceChildren();$("legend").replaceChildren();
+ for(const p of new Set(states)){const i=node($("legend"),"span"," ● "+p+" ");i.style.color=p==="default"?"#526975":colors[p]||colors.unknown}
+ for(const p of states){const el=node($("policy"),"i","");el.title=p;el.style.background=colors[p]||colors.unknown}
+ $("actions").replaceChildren();
+ for(const [n,a] of current.actions){
+  const t=a.result?(a.result.active_policy?a.result.active_policy+" · "+a.result.elapsed_ms+" ms":(a.result.ok?"weight="+a.result.cpu_weight+" · "+a.result.elapsed_ms+" ms":label(a.event)+" ("+a.result.error_code+")")):label(a.reason||a.event)+(a.elapsed_ms!=null?" · "+a.elapsed_ms+" ms":"");
+  const b=node($("actions"),"button","#"+n+"  "+t);b.dataset.n=n;b.onclick=()=>{stop();show(n)};
+ }
+ if(!current.actions.length)node($("actions"),"p","本段没有调度请求。拖动滑块查看每个窗口的判断。");
+ show(current.actions[0]?.[0]||rows.length);
+}
+function show(n){
+ const rows=current.windows;index=Math.max(1,Math.min(n,rows.length));$("slider").value=index;$("idx").textContent=index+" / "+rows.length;
+ const w=rows[index-1],s=w.sample,r=w.rule||{},m=w.lifecycle||{},d=w.decision||{},pred=d.learned?.predictions_pct||{},app=w.application||{},ext=w.extension;
+ $("metrics").replaceChildren();$("details").replaceChildren();
+ function tile(k,v){const a=node($("metrics"),"div",k);a.className="tile";node(a,"b",v)}
+ tile("CPU 使用率",(100*s.workload_features.cpu_util).toFixed(1)+"%");
+ if(ext){
+  const cg=ext.cgroup_stats,hk=cg.ebpf_hook;
+  tile("cgroup 配额","w="+cg.cpu_weight+" / "+cg.cpu_max.split(" ")[0]);
+  tile("后台 CPU 占用",ext.decision.bg_usage_pct.toFixed(1)+"%");
+  tile("eBPF 唤醒 P99 · ms",hk.runq_lat_p99_us==null?"—":(hk.runq_lat_p99_us/1000).toFixed(2));
+ }else{
+ tile("采样时策略",s.active_policy||"未知");if(current.windows.some(x=>x.application)){tile("吞吐量 · MiB/s",app.throughput_mib_s?.toFixed(1)??"—");
+ tile("前台 P99 · ms",app.p99_us==null?"—":(app.p99_us/1000).toFixed(2));
+ }else{
+ const switches=current.actions.filter(a=>a[1].result?.ok);
+ if(switches.length){
+ tile("本段加载 · ms",switches.find(a=>a[1].target!=="default")?.[1].result.elapsed_ms??"—");
+ tile("本段恢复 · ms",switches.find(a=>a[1].target==="default")?.[1].result.elapsed_ms??"—");
+ }else{tile("运行队列",s.workload_features.runq_len_avg??"—");tile("上下文切换 / 秒",s.workload_features.ctxt_per_s??"—")}
+ }}
+ function detail(k,v){const a=node($("details"),"div","");node(a,"span",k);node(a,"b",v??"—")}
+ $("scene").textContent=w.recognition?.scene||r.workload||"—";
+ if(ext){
+  const cg=ext.cgroup_stats,hk=cg.ebpf_hook;
+  detail("受控 cgroup",cg.group+" (#"+cg.cgroup_id+")");
+  detail("eBPF 探针",hk.attached?"已挂载 · "+hk.runq_lat_samples+" 样本":"未挂载");
+  detail("唤醒 / 限流周期",hk.wakeup_events+" / "+cg.nr_throttled_delta);
+  detail("目标配额",d.target||"保持当前");
+  detail("判断依据",label(d.reason));
+  detail("反馈保护",label(w.guard?.reason));
+ }else{
+ if(w.rule)detail("规则目标",r.target||"—");else detail("模型目标",d.target||"—");detail("判断依据",label(d.reason||r.reason||r.event));
+ if(w.decision){
+  detail("rusty 预测净收益",pct(pred.scx_rusty));detail("LAVD 预测净收益",pct(pred.scx_lavd));
+  detail("变化信号",m.change?.level);detail("反馈保护",label(w.guard?.reason));detail("最终判断",label(m.reason));
+  if(m.estimate){detail("往返预算",m.estimate.cost_ms+" ms");detail("保守净收益",pct(m.estimate.net_pct));detail("所需持续",m.estimate.required_ms==null?"—":m.estimate.required_ms+" ms")}
+ }else{
+  detail("连续确认",r.confirmed_windows??"—");detail("CPU PSI",s.perf_feedback.cpu_psi_some_pct==null?"—":s.perf_feedback.cpu_psi_some_pct+"%");
+  detail("运行队列",s.workload_features.runq_len_avg);detail("上下文切换 / 秒",s.workload_features.ctxt_per_s);
+ }}
+ const acts=current.actions.filter(a=>a[0]===index).map(a=>a[1]);
+ for(const b of $("actions").querySelectorAll("button"))b.classList.toggle("active",Number(b.dataset.n)===index);
+ if(acts.length)detail("窗口后事件",label(acts.at(-1).reason||acts.at(-1).event));
+ $("evidence").textContent=JSON.stringify({window:w,actions:acts},null,2);plot();
+}
+function plot(){
+ const g=$("graph"),width=g.clientWidth||620,rows=current.windows,N=rows.length;
+ function line(tag,attrs){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);g.append(e);return e}
+ g.replaceChildren();g.setAttribute("viewBox","0 0 "+width+" 222");
+ const x=i=>40+(width-55)*(N===1?.5:i/(N-1)),y=i=>186-155*rows[i].sample.workload_features.cpu_util;
+ for(let j=0;j<=4;j++){let h=186-155*j/4;line("path",{d:"M40 "+h+"H"+(width-15),stroke:"#e0e8e8"});line("text",{x:0,y:h+4,fill:"#5a7680","font-size":11}).textContent=j*25+"%"}
+ const path=rows.map((_,i)=>(i?"L":"M")+x(i)+" "+y(i)).join("");
+ line("path",{d:path+"L"+x(N-1)+" 186L"+x(0)+" 186Z",fill:"#e2f5ef"});
+ line("path",{d:path,stroke:"#0b8476","stroke-width":2.5,fill:"none"});
+ const k=index-1;line("path",{d:"M"+x(k)+" 12V186",stroke:"#122f41","stroke-dasharray":"4 4"});
+ line("circle",{cx:x(k),cy:y(k),r:5,stroke:"#fff","stroke-width":2,fill:"#0b5b52"});
+ for(const i of new Set([0,Math.floor((N-1)/2),N-1]))line("text",{x:x(i),y:208,"text-anchor":"middle",fill:"#52717d","font-size":12}).textContent="#"+(i+1)
+}
+$("version").textContent=summary.version+" / "+summary.mode;
+$("footer").textContent="本次实际切换请求 "+summary.real_requests+" 笔 · 预测值与模拟轨迹不代表实测提速 · — 表示缺测或不适用";
+for(const [k,t] of Object.entries(tracks)){const b=node($("tabs"),"button",t.labels[1]);b.dataset.track=k;b.onclick=()=>select(k)}
+$("slider").oninput=e=>{stop();show(+e.target.value)};
+$("graph").onclick=e=>{stop();const b=$("graph").getBoundingClientRect();show(1+Math.round((e.clientX-b.left-40)/(b.width-55)*(current.windows.length-1)))};
+$("play").onclick=()=>{if(timer){stop();return}if(index===current.windows.length)show(1);$("play").textContent="暂停";timer=setInterval(()=>{show(index+1);if(index===current.windows.length)stop()},650)};
+window.onresize=plot;
+if(summary.holdout){
+ $("paired").hidden=false;
+ const list=summary.holdout;
+ const mean=f=>list.reduce((s,r)=>s+f(r),0)/list.length;
+ function add(cells){const tr=node($("blocks"),"tr","");for(const v of cells)node(tr,"td",v)}
+ for(const row of list)add([row.block,row.rates.default.toFixed(2),pct(row.net.scx_rusty),pct(row.net.scx_lavd),row.chosen,pct(row.estimated_agent_pct)]);
+ add(["平均",mean(r=>r.rates.default).toFixed(2),pct(mean(r=>r.net.scx_rusty)),pct(mean(r=>r.net.scx_lavd)),"—",pct(mean(r=>r.estimated_agent_pct))])
+}
+select(Object.keys(tracks)[0]);
+</script></html>

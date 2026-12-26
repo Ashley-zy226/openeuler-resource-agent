@@ -1,0 +1,5 @@
+profile,policy,objective,hits,needed,total,median_pct,worst_pct,violations,verdict
+cpu2,scx_rusty,estimated_net_throughput,0,2,3,-10.621615210660574,-12.249639335154406,{'cpu_regression': 3},failed
+cpu2,scx_lavd,estimated_net_throughput,0,2,3,-5.273494936147827,-5.459388092911865,{'cpu_regression': 2},failed
+cpu4,scx_rusty,estimated_net_throughput,0,2,3,-1.9233383506905621,-3.945710194378449,{'worker_starvation': 1},failed
+cpu4,scx_lavd,estimated_net_throughput,0,2,3,-5.231732227196595,-7.718382501086052,{'cpu_regression': 2},failed

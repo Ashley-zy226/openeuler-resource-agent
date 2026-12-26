@@ -1,0 +1,196 @@
+<style>
+[hidden]{display:none!important}
+#planner{margin:20px 0 36px}
+#cases{justify-content:flex-start;gap:8px}
+#cases button,.subtle{background:transparent;border-color:#33455c;color:#b7c8df;font-weight:500;min-width:0;padding:7px 14px}
+#cases button[aria-pressed=true]{color:#68e7ca;background:#113634;border-color:#267969}
+#planner button:hover,summary:hover{border-color:#65e1c1;color:#65e1c1}
+#planner button:focus-visible{outline:2px solid #ffd38e}
+#hero{background:linear-gradient(110deg,#143334,#102331 68%);padding:22px 24px;margin-bottom:14px}
+#hero.hold{background:linear-gradient(110deg,#322d26,#182330 68%)}
+#hero.hold #verdict{color:#ffce83}
+#hero h1{font-size:clamp(19px,3vw,26px);margin:4px 0}#hero p{margin:4px 0 12px;color:#d1dfea}
+#verdict{color:#65e1c1;font-weight:650}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.panels section{min-width:0}
+#planner h2{margin:0 0 8px;font-size:17px}
+#planner small{font-size:13px}
+#planner summary{padding:7px 0;cursor:pointer}
+#planner details{border-top:1px solid #283648}
+#planner pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:235px;overflow:auto;color:#b9cbdf;font-size:13px}
+#planner p,#planner h1{overflow-wrap:anywhere}
+#planner .metric{font-size:24px;font-weight:650;color:#7fe5cc}
+#planner .negative{color:#ffb787}
+#planner .mini{padding:13px}
+#planner table{width:100%;font-size:14px;text-align:right;border-collapse:collapse;margin:8px 0}
+#planner td,#planner th{padding:6px 2px;border-bottom:1px solid #29394c;font-weight:400}
+#planner th{font-size:12px;color:#acc1d7}
+#planner td:first-child,#planner th:first-child{text-align:left}
+#planner .critical{border-color:#e9ae66}
+#planner .chip{font-size:12px;letter-spacing:1px;color:#a9bcd2}
+#custom {margin:12px 0}
+#custom input{flex:1;min-width:min(300px,100%);border:1px solid #475b75;padding:12px;background:#121e2c;color:inherit;border-radius:6px;font:inherit}
+#custom select{max-width:100%}
+@media(max-width:810px){.panels{grid-template-columns:1fr}#hero{padding:15px}#cases button{font-size:13px;padding:7px 10px}}
+#cases button.ai {color:#8bbfff;border-color:#41699d}
+#cases button.ai[aria-pressed=true]{background:#1b385a;color:#c3e0ff;border-color:#79baff}
+#planner .turn{color:#a4c5f5;font-size:13px;margin-top:12px;padding:5px 8px;background:#192a3e;border-radius:5px}
+#deep{margin-top:12px;border-left:3px solid #7eb8fd}
+#deep .flex{align-items:baseline}
+#deep p{white-space:pre-line;line-height:1.85;color:#d8e5f4;margin:6px 0}
+#deep .ref {padding:1px 4px;min-width:0;font-size:12px;margin:0 2px;color:#8ccfff;border:0;background:#203755}
+#trace details[open]{border-color:#70dabc}
+#trace summary{overflow-wrap:anywhere}
+#cases button{font-size:14px;padding:6px 11px}
+#planner #origin{color:#95c6ff}
+</style>
+<main id="planner" hidden>
+<div class="flex"><h2>策略规划</h2><a href="#study" style="color:#70e0c7">查看离线消融 ↓</a><small id="origin"></small></div>
+<form id="custom" hidden>
+<div class="flex"><input id="query" aria-label="优化目标" required maxlength="500" value="优化前台 P99，后台吞吐损失不超过 2%">
+<select id="sample" aria-label="复算历史组"></select><button id="submitGoal">本地规划</button></div>
+<small role="status" id="message">仅使用历史记录 · 不联网调用模型</small>
+</form>
+<nav id="cases" aria-label="查看已生成的规划记录"></nav>
+<section id="hero" aria-live="polite">
+<div class="flex"><span class="chip" id="scope"></span><span id="verdict"></span></div>
+<h1 id="goal"></h1><p id="why"></p>
+<div class="flex"><small id="budget"></small><button id="jump" class="subtle">定位历史回放 ↓</button></div>
+</section>
+<div class="cards" id="indicators"></div>
+<section id="deep" hidden>
+<div class="flex"><h2>DeepSeek 原始答复</h2><small id="runtime"></small></div>
+<p id="response"></p>
+<small>点击 E 编号查看对应工具返回。模型提供说明，准入结论由本地规则计算。</small>
+</section>
+<div class="panels">
+<section><div class="flex"><h2>规划与工具调用</h2><small id="counts"></small></div>
+<small>展开记录查看入参和返回值 · E 为证据编号</small><div id="trace"></div>
+<details><summary id="answerLabel"></summary><p id="answer"></p></details></section>
+<section id="mixedPanel"><h2>双核混合负载 · V4 对等权分组</h2><small id="batch"></small><div id="mixedTable"></div><p id="warning"></p></section>
+<section id="cpuPanel"><h2>双核计算 · 相对 default</h2><small>后台吞吐净变化中位数 · 15 秒内扣除预设加载时间</small><div id="cpuTable"></div><p id="cpuNote"></p></section>
+<section id="rpcPanel"><h2>六核管道请求 · 正式复测</h2><small>P99 毫秒 · 橙色表示延迟上升</small><div id="rpcTable"></div><p id="rpcNote"></p></section>
+</div>
+</main>
+<script>
+function showPlans(plans){
+ if(!plans || !Object.keys(plans).length)return
+ const el=(tag,text,cls='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cls;return x}
+ const put=(key,value)=>$(key).textContent=value
+ const pct=x=>x.toFixed(2)+'%'
+ function table(id,head,body){
+  const t=el('table','')
+  for(const [index,row] of [head,...body].entries()){
+   const line=t.insertRow()
+   for(const value of row)line.append(el(index?'td':'th',value,String(value).startsWith('−')?'negative':''))
+  }
+  $(id).replaceChildren(t)
+ }
+ const signed=x=>(x<0?'−':'+')+pct(Math.abs(x))
+ const names={plan_task:'声明目标',replay_v4:'回放保护与释放',paired_v4:'复算 V4 配对',compare_cpu:'核验 CPU 初筛',load_costs:'检查切换成本',paired_rpc:'核对六核反转',risk_gate:'检查准入条件',worker_fairness:'后台公平性',trial_metrics:'逐轮数据',cpu_service:'CPU 服务量'}
+ $('planner').hidden=false
+ function select(title){
+  const r=plans[title],d=r.decision
+  for(const b of $('cases').children)b.setAttribute('aria-pressed',String(b.textContent===title))
+  const get=name=>Object.values(r.evidence).find(e=>e.tool===name).data
+  const v=get('paired_v4'),cpu=get('compare_cpu'),rpc=get('paired_rpc'),cost=get('load_costs')
+  const historyKey=r.dataset+'-'+r.block
+  function locate(){$('group').value=historyKey;$('group').onchange()}
+  locate()
+  $('jump').onclick=()=>{locate();$('replayTitle').scrollIntoView()}
+  const ai=r.source==='deepseek'
+  put('origin',ai?r.model+' · 真实调用回放 · 无需密钥':'本地规则 · 历史数据复算')
+  $('deep').hidden=!ai
+  $('answerLabel').parentElement.hidden=ai
+  if(ai){
+   const seconds=r.transport.reduce((n,t)=>n+t.elapsed_ms,0)/1000
+   const tokens=r.transport.reduce((n,t)=>n+t.usage.total_tokens,0)
+   put('runtime',r.rounds+' 轮请求 · 累计 '+seconds.toFixed(2)+' s · '+tokens.toLocaleString('en-US')+' tokens')
+   $('response').replaceChildren()
+   for(const part of r.answer.split(/(\[E\d+\])/g)){
+    if(!/^\[E\d+\]$/.test(part)){$('response').append(document.createTextNode(part));continue}
+    const ref=part.slice(1,-1)
+    const button=el('button',ref,'ref')
+    button.onclick=()=>{
+     const target=$('evidence-'+ref)
+     if(!target)return
+     target.open=true
+     target.scrollIntoView({block:'center'})
+     target.querySelector('summary').focus({preventScroll:true})
+    }
+    $('response').append(button)
+   }
+  }
+  put('scope',({mixed:'混合负载',rpc6:'六核 RPC',cpu:'计算吞吐'})[r.request.scene]+'   /   '+r.request.objective+'   /   只读')
+  put('goal',r.goal)
+  put('verdict',d.candidate?'建议模拟 V4 动态保护':'保持原策略')
+  $('hero').classList.toggle('hold',!d.candidate)
+  put('why',(r.notice||'')+d.rationale)
+  put('budget','后台损失上限 '+r.request.max_loss_pct+'%　·　'+(d.scx_action==='hold'?'scx 保持 default':'scx 待复核')+'　·　未执行系统写入')
+  $('indicators').replaceChildren()
+  const metrics=[['V4 高压 P99 降幅',signed(v.median_drop),v.median_drop<0],['V4 改善区组',v.wins+' / '+v.n,v.wins/v.n<.75],['V4 最差后台损失',pct(v.worst_loss),v.worst_loss>r.request.max_loss_pct],['六核 LAVD 达标',rpc.hits+' / '+rpc.n,true]]
+  for(const [key,value,bad] of metrics){
+   const tile=el('article','','mini');tile.append(el('small',key),el('div',value,bad?'metric negative':'metric'));$('indicators').append(tile)
+  }
+  put('counts',r.rounds+' 轮 · '+r.calls+' 次调用')
+  $('trace').replaceChildren()
+  for(const step of [...r.online_rejections,...r.trace]){
+   if(step.event==='model'){
+    if(ai){
+     const t=r.transport[step.round-1]
+     const retry=r.trace[r.trace.indexOf(step)+1]?.event==='retry'
+     const phase=retry?'答复待修订':t.response==='answer'?'提交答复':step.round===1?'声明计划':'查询工具'
+     const turn=el('div','第 '+step.round+' 轮 · '+phase+'　'+(t.elapsed_ms/1000).toFixed(2)+' s · '+t.usage.total_tokens+' tokens','turn')
+     $('trace').append(turn)
+    }
+    continue
+   }
+   const item=el('details','')
+   if(step.ref)item.id='evidence-'+step.ref
+   const label=step.event==='retry'?'校验反馈 · 请求模型重新回答':(step.ref||'·')+'　'+(names[step.tool]||step.event)+'　'+(step.tool||'')
+   item.append(el('summary',label),el('pre',JSON.stringify(step.ref?{...step,result:r.evidence[step.ref].data}:step,null,2)))
+   $('trace').append(item)
+  }
+  if(ai){
+   const info=el('details','')
+   info.append(el('summary','查看请求统计与采集时间'),el('pre',JSON.stringify({started_utc:r.started_utc,model:r.model,requests:r.transport},null,2)))
+   $('trace').append(info)
+  }
+  put('answerLabel',r.source==='local'?'查看规则摘要与引用':'查看模型说明 · 以本地准入为准')
+  put('answer',r.answer)
+  put('batch',(r.dataset==='block'?'正式实验 · 高压吞吐':'独立联调 · 低压吞吐')+' · 已定位第 '+r.block+' 组')
+  table('mixedTable',['区组','P99 降幅','吞吐变化','高压超期'],v.pairs.map(p=>[p.block,signed(p.p99_drop),signed(-p.loss),p.misses??'缺测']))
+  put('warning','两批独立评估。历史回放展示原有保护动作，即使本次建议保持原策略，历史记录也不会改变。')
+  table('cpuTable',['负载 / 策略','净变化','达标'],Object.entries(cpu.comparisons).map(([k,x])=>[k,signed(x.median_net_pct),x.hits+'/3']))
+  put('cpuNote',d.cpu+' 实测加载 / 恢复中位数（ms） '+Object.entries(cost.costs).map(([k,x])=>k+' '+x.observed_median_load_ms+' / '+x.observed_median_restore_ms).join('，'))
+  table('rpcTable',['区组','default','LAVD','P99 降幅'],rpc.pairs.map(p=>[p.block,p.default_ms,p.lavd_ms,signed(p.drop)]))
+  put('rpcNote',d.rpc)
+  const focus={mixed:'mixedPanel',rpc6:'rpcPanel',cpu:'cpuPanel'}[r.request.scene]
+  $('trace').parentElement.after($(focus))
+ }
+ for(const name of Object.keys(plans)){
+  const b=el('button',name,plans[name].source==='deepseek'?'ai':'');b.onclick=()=>select(name);$('cases').append(b)
+ }
+ if(!$('custom').hidden){
+  for(const opt of $('group').options)$('sample').add(new Option(opt.text,opt.value))
+  $('custom').onsubmit=async event=>{
+   event.preventDefault()
+   const [dataset,num]=$('sample').value.split('-')
+   $('submitGoal').disabled=true
+   try{
+    const res=await fetch('/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset,block:Number(num),goal:$('query').value})})
+    if(!res.ok)throw Error()
+    const result=await res.json()
+    if(!plans['自定义']){
+     const b=el('button','自定义');b.onclick=()=>select('自定义');$('cases').append(b)
+    }
+    plans['自定义']=result
+    select('自定义')
+    put('message','复算完成 · 仅使用历史记录')
+   }catch{put('message','未生成新规划。请检查服务、数据及目标格式，例如「后台吞吐损失不超过 2%」。下方保留上一份记录。')}
+   finally{$('submitGoal').disabled=false}
+  }
+ }
+ select(Object.keys(plans)[0])
+}
+</script>

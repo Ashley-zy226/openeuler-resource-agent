@@ -1,0 +1,5 @@
+Host power / performance mode:
+VM size / recent sleep or resume:
+Clock health evidence (before and after):
+Host load before / after:
+Start and end times, exceptions:

@@ -1,0 +1,5255 @@
+{
+  "schema": 1,
+  "execution": false,
+  "protocol": "paired_prefix_full_information",
+  "methods": {
+    "base": "固定基线",
+    "always": "固定候选",
+    "last": "上一组改善即选",
+    "mean": "历史平均改善即选",
+    "support_only": "仅保留样本门槛",
+    "no_support": "去掉样本门槛",
+    "no_benefit": "去掉收益要求",
+    "no_tail": "去掉退化限制",
+    "no_budget": "去掉吞吐预算",
+    "no_deadline": "去掉超期限制",
+    "full": "完整风险选择"
+  },
+  "scenes": {
+    "block": {
+      "label": "双核正式",
+      "base": "equal",
+      "candidate": "V4",
+      "bg_phase": "高压",
+      "pairs": [
+        {
+          "block": 1,
+          "p99_drop": -3.7397013775629873,
+          "loss": 0.03984049942663548,
+          "misses": 0
+        },
+        {
+          "block": 2,
+          "p99_drop": 32.596249308876324,
+          "loss": -5.371344898838992,
+          "misses": 0
+        },
+        {
+          "block": 3,
+          "p99_drop": 54.148085578453255,
+          "loss": -0.9705367705920231,
+          "misses": 0
+        },
+        {
+          "block": 4,
+          "p99_drop": 50.02254640727901,
+          "loss": 0.49687813204988274,
+          "misses": 0
+        },
+        {
+          "block": 5,
+          "p99_drop": 43.117997782325254,
+          "loss": -1.9786379878362848,
+          "misses": 0
+        },
+        {
+          "block": 6,
+          "p99_drop": 9.626200907298221,
+          "loss": -0.06777387528900114,
+          "misses": 0
+        },
+        {
+          "block": 7,
+          "p99_drop": 21.522004066255352,
+          "loss": 1.939679802187988,
+          "misses": 0
+        },
+        {
+          "block": 8,
+          "p99_drop": 20.644246874050886,
+          "loss": 1.5431678417650585,
+          "misses": 0
+        }
+      ],
+      "sensitivity": {
+        "5": {
+          "full": {
+            "orders": 40320,
+            "min_mean": 3.3163433004732648,
+            "max_mean": 18.41107872100719,
+            "median_mean": 10.661283704664895,
+            "unsafe_orders": 0
+          },
+          "no_support": {
+            "orders": 40320,
+            "min_mean": 10.081124972364725,
+            "max_mean": 25.911672834115553,
+            "median_mean": 22.239385392462037,
+            "unsafe_orders": 0
+          }
+        },
+        "1": {
+          "full": {
+            "orders": 40320,
+            "min_mean": 0.0,
+            "max_mean": 9.458761205588576,
+            "median_mean": 0.0,
+            "unsafe_orders": 4320
+          },
+          "no_support": {
+            "orders": 40320,
+            "min_mean": -0.4674626721953734,
+            "max_mean": 22.304604342701385,
+            "median_mean": 2.5805308592563607,
+            "unsafe_orders": 22080
+          }
+        }
+      },
+      "budgets": {
+        "5": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 7,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "always": {
+            "taken": 8,
+            "wins": 7,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 28.492203693371913,
+            "median_drop": 27.059126687565836,
+            "worst_drop": -3.7397013775629873,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 0,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": -3.7397013775629873,
+                "loss": 0.03984049942663548,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": 32.596249308876324,
+                "loss": -5.371344898838992,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "last": {
+            "taken": 6,
+            "wins": 6,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 24.88513520195775,
+            "median_drop": 21.08312547015312,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 1,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "mean": {
+            "taken": 6,
+            "wins": 6,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 24.88513520195775,
+            "median_drop": 21.08312547015312,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 1,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 4,
+            "wins": 4,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 11.863806203741214,
+            "median_drop": 4.813100453649111,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 3,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "full": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          }
+        },
+        "1": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 7,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "always": {
+            "taken": 8,
+            "wins": 7,
+            "regressions": 0,
+            "over_budget": 2,
+            "mean_drop": 28.492203693371913,
+            "median_drop": 27.059126687565836,
+            "worst_drop": -3.7397013775629873,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 0,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": -3.7397013775629873,
+                "loss": 0.03984049942663548,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": 32.596249308876324,
+                "loss": -5.371344898838992,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "last": {
+            "taken": 6,
+            "wins": 6,
+            "regressions": 0,
+            "over_budget": 2,
+            "mean_drop": 24.88513520195775,
+            "median_drop": 21.08312547015312,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 1,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "mean": {
+            "taken": 6,
+            "wins": 6,
+            "regressions": 0,
+            "over_budget": 2,
+            "mean_drop": 24.88513520195775,
+            "median_drop": 21.08312547015312,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 1,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": 54.148085578453255,
+                "loss": -0.9705367705920231,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 50.02254640727901,
+                "loss": 0.49687813204988274,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 2,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 1,
+            "mean_drop": 9.283275344484853,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": 43.117997782325254,
+                "loss": -1.9786379878362848,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 2,
+            "wins": 2,
+            "regressions": 0,
+            "over_budget": 1,
+            "mean_drop": 3.893525621694197,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 5,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 2,
+            "wins": 2,
+            "regressions": 0,
+            "over_budget": 1,
+            "mean_drop": 3.893525621694197,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 5,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 3,
+            "wins": 3,
+            "regressions": 0,
+            "over_budget": 2,
+            "mean_drop": 6.474056480950558,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 4,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": true,
+                "blocked": [],
+                "drop": 20.644246874050886,
+                "loss": 1.5431678417650585,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 2,
+            "wins": 2,
+            "regressions": 0,
+            "over_budget": 1,
+            "mean_drop": 3.893525621694197,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 5,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "full": {
+            "taken": 2,
+            "wins": 2,
+            "regressions": 0,
+            "over_budget": 1,
+            "mean_drop": 3.893525621694197,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 1.939679802187988,
+            "skipped_positive": 5,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 6,
+                "history": 5,
+                "take": true,
+                "blocked": [],
+                "drop": 9.626200907298221,
+                "loss": -0.06777387528900114,
+                "cost_ms": null
+              },
+              {
+                "block": 7,
+                "history": 6,
+                "take": true,
+                "blocked": [],
+                "drop": 21.522004066255352,
+                "loss": 1.939679802187988,
+                "cost_ms": null
+              },
+              {
+                "block": 8,
+                "history": 7,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "integration": {
+      "label": "双核联调",
+      "base": "equal",
+      "candidate": "V4",
+      "bg_phase": "低压",
+      "pairs": [
+        {
+          "block": 1,
+          "p99_drop": 7.783522580653768,
+          "loss": 1.2545841787546252,
+          "misses": null
+        },
+        {
+          "block": 2,
+          "p99_drop": -22.538655746369795,
+          "loss": 3.501173073452435,
+          "misses": null
+        },
+        {
+          "block": 3,
+          "p99_drop": -31.692907900236868,
+          "loss": -0.7866071099929206,
+          "misses": null
+        },
+        {
+          "block": 4,
+          "p99_drop": 43.154881284061815,
+          "loss": -1.2100588974348403,
+          "misses": null
+        }
+      ],
+      "sensitivity": {
+        "5": {
+          "full": {
+            "orders": 24,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          },
+          "no_support": {
+            "orders": 24,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          }
+        },
+        "1": {
+          "full": {
+            "orders": 24,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          },
+          "no_support": {
+            "orders": 24,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          }
+        }
+      },
+      "budgets": {
+        "5": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "always": {
+            "taken": 4,
+            "wins": 2,
+            "regressions": 2,
+            "over_budget": 0,
+            "mean_drop": -0.8232899454727698,
+            "median_drop": -7.377566582858013,
+            "worst_drop": -31.692907900236868,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 0,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": 7.783522580653768,
+                "loss": 1.2545841787546252,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": -31.692907900236868,
+                "loss": -0.7866071099929206,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 43.154881284061815,
+                "loss": -1.2100588974348403,
+                "cost_ms": null
+              }
+            ]
+          },
+          "last": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -5.634663936592449,
+            "median_drop": 0.0,
+            "worst_drop": -22.538655746369795,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "mean": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -5.634663936592449,
+            "median_drop": 0.0,
+            "worst_drop": -22.538655746369795,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "full": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          }
+        },
+        "1": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "always": {
+            "taken": 4,
+            "wins": 2,
+            "regressions": 2,
+            "over_budget": 2,
+            "mean_drop": -0.8232899454727698,
+            "median_drop": -7.377566582858013,
+            "worst_drop": -31.692907900236868,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 0,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": 7.783522580653768,
+                "loss": 1.2545841787546252,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": -31.692907900236868,
+                "loss": -0.7866071099929206,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": 43.154881284061815,
+                "loss": -1.2100588974348403,
+                "cost_ms": null
+              }
+            ]
+          },
+          "last": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 1,
+            "mean_drop": -5.634663936592449,
+            "median_drop": 0.0,
+            "worst_drop": -22.538655746369795,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "mean": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 1,
+            "mean_drop": -5.634663936592449,
+            "median_drop": 0.0,
+            "worst_drop": -22.538655746369795,
+            "worst_loss": 3.501173073452435,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -22.538655746369795,
+                "loss": 3.501173073452435,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          },
+          "full": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 2,
+            "cost_ms": null,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "rpc6": {
+      "label": "六核 RPC",
+      "base": "default",
+      "candidate": "LAVD",
+      "bg_phase": "全程",
+      "pairs": [
+        {
+          "block": 1,
+          "base_ms": 8.975,
+          "candidate_ms": 4.419,
+          "p99_drop": 50.763231197771596,
+          "loss": 1.3050040798344487,
+          "misses": -909,
+          "cost": 1706.78
+        },
+        {
+          "block": 2,
+          "base_ms": 7.6,
+          "candidate_ms": 6162.992,
+          "p99_drop": -80992.0,
+          "loss": -0.4767744950738395,
+          "misses": 4689,
+          "cost": 1702.06
+        },
+        {
+          "block": 3,
+          "base_ms": 8.787,
+          "candidate_ms": 2459.078,
+          "p99_drop": -27885.410265164443,
+          "loss": -1.0266617073305895,
+          "misses": 1141,
+          "cost": 1704.76
+        },
+        {
+          "block": 4,
+          "base_ms": 6.559,
+          "candidate_ms": 5391.266,
+          "p99_drop": -82096.46287543832,
+          "loss": 0.17293416316735977,
+          "misses": 4200,
+          "cost": 1711.1299999999999
+        },
+        {
+          "block": 5,
+          "base_ms": 8.485,
+          "candidate_ms": 4800.898,
+          "p99_drop": -56481.00176782558,
+          "loss": -0.9828914592922233,
+          "misses": 3409,
+          "cost": 1699.93
+        }
+      ],
+      "sensitivity": {
+        "5": {
+          "full": {
+            "orders": 120,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          },
+          "no_support": {
+            "orders": 120,
+            "min_mean": -16419.292575087664,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 24
+          }
+        },
+        "1": {
+          "full": {
+            "orders": 120,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          },
+          "no_support": {
+            "orders": 120,
+            "min_mean": 0.0,
+            "max_mean": 0.0,
+            "median_mean": 0.0,
+            "unsafe_orders": 0
+          }
+        }
+      },
+      "budgets": {
+        "5": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "always": {
+            "taken": 5,
+            "wins": 1,
+            "regressions": 4,
+            "over_budget": 0,
+            "mean_drop": -49480.822335446115,
+            "median_drop": -56481.00176782558,
+            "worst_drop": -82096.46287543832,
+            "worst_loss": 1.3050040798344487,
+            "skipped_positive": 0,
+            "cost_ms": 8524.66,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": 50.763231197771596,
+                "loss": 1.3050040798344487,
+                "cost_ms": 1706.78
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": -27885.410265164443,
+                "loss": -1.0266617073305895,
+                "cost_ms": 1704.76
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": -82096.46287543832,
+                "loss": 0.17293416316735977,
+                "cost_ms": 1711.1299999999999
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": -56481.00176782558,
+                "loss": -0.9828914592922233,
+                "cost_ms": 1699.93
+              }
+            ]
+          },
+          "last": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -16198.4,
+            "median_drop": 0.0,
+            "worst_drop": -80992.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 1702.06,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "mean": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -16198.4,
+            "median_drop": 0.0,
+            "worst_drop": -80992.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 1702.06,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -16198.4,
+            "median_drop": 0.0,
+            "worst_drop": -80992.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 1702.06,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "full": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          }
+        },
+        "1": {
+          "base": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "always": {
+            "taken": 5,
+            "wins": 1,
+            "regressions": 4,
+            "over_budget": 1,
+            "mean_drop": -49480.822335446115,
+            "median_drop": -56481.00176782558,
+            "worst_drop": -82096.46287543832,
+            "worst_loss": 1.3050040798344487,
+            "skipped_positive": 0,
+            "cost_ms": 8524.66,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": true,
+                "blocked": [],
+                "drop": 50.763231197771596,
+                "loss": 1.3050040798344487,
+                "cost_ms": 1706.78
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": true,
+                "blocked": [],
+                "drop": -27885.410265164443,
+                "loss": -1.0266617073305895,
+                "cost_ms": 1704.76
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": true,
+                "blocked": [],
+                "drop": -82096.46287543832,
+                "loss": 0.17293416316735977,
+                "cost_ms": 1711.1299999999999
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": true,
+                "blocked": [],
+                "drop": -56481.00176782558,
+                "loss": -0.9828914592922233,
+                "cost_ms": 1699.93
+              }
+            ]
+          },
+          "last": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -16198.4,
+            "median_drop": 0.0,
+            "worst_drop": -80992.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 1702.06,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "mean": {
+            "taken": 1,
+            "wins": 0,
+            "regressions": 1,
+            "over_budget": 0,
+            "mean_drop": -16198.4,
+            "median_drop": 0.0,
+            "worst_drop": -80992.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 1702.06,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": true,
+                "blocked": [],
+                "drop": -80992.0,
+                "loss": -0.4767744950738395,
+                "cost_ms": 1702.06
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "nonpositive"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "support_only": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_support": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_benefit": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_tail": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_budget": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "no_deadline": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          },
+          "full": {
+            "taken": 0,
+            "wins": 0,
+            "regressions": 0,
+            "over_budget": 0,
+            "mean_drop": 0.0,
+            "median_drop": 0.0,
+            "worst_drop": 0.0,
+            "worst_loss": 0.0,
+            "skipped_positive": 1,
+            "cost_ms": 0.0,
+            "trace": [
+              {
+                "block": 1,
+                "history": 0,
+                "take": false,
+                "blocked": [
+                  "cold"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 2,
+                "history": 1,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "budget"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 3,
+                "history": 2,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 4,
+                "history": 3,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              },
+              {
+                "block": 5,
+                "history": 4,
+                "take": false,
+                "blocked": [
+                  "support",
+                  "benefit",
+                  "tail",
+                  "budget",
+                  "deadline"
+                ],
+                "drop": 0.0,
+                "loss": 0.0,
+                "cost_ms": 0.0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

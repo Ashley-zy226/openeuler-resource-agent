@@ -1,0 +1,562 @@
+#!/usr/bin/env python3
+"""v1.1 cgroup v2 + eBPF hook extension CLI. Leaves frozen R2 sched backend untouched."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from agent.request_snapshot import RequestSnapshot, SwitchBusy, write_json_atomic
+
+GROUP_PATTERN = re.compile(r"^eulerscope-[a-z0-9][a-z0-9_-]{0,30}$")
+DEFAULT_CGROUP_ROOT = Path("/sys/fs/cgroup/eulerscope.slice")
+DEFAULT_RUNTIME = Path("/run/resourcectl-cgroup")
+DEFAULT_WEIGHT = 100
+DEFAULT_MAX = "max 100000"
+PROBES = ["tracepoint:sched:sched_wakeup", "tracepoint:sched:sched_switch"]
+
+
+class CgroupOpError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def now_ms():
+    return time.time_ns() // 1_000_000
+
+
+def emit(payload):
+    print(json.dumps(payload, ensure_ascii=False, allow_nan=False), flush=True)
+
+
+def log_err(message):
+    print(f"[resourcectl_ext] {message}", file=sys.stderr, flush=True)
+
+
+def valid_group(cgroup_root: Path, group: str) -> Path:
+    if not GROUP_PATTERN.fullmatch(group or ""):
+        raise CgroupOpError("INVALID_TARGET", f"Group outside eulerscope-* whitelist: {group!r}")
+    if not cgroup_root.is_dir() or cgroup_root.is_symlink():
+        raise CgroupOpError("UNSUPPORTED", f"Missing cgroup v2 slice directory: {cgroup_root}")
+    target = cgroup_root / group
+    if target.is_symlink() or not target.is_dir():
+        raise CgroupOpError("INVALID_TARGET", f"Managed cgroup directory missing: {target}")
+    if target.resolve().parent != cgroup_root.resolve():
+        raise CgroupOpError("INVALID_TARGET", "Path traversal rejected")
+    return target
+
+
+def parse_cpu_max(spec: str) -> str:
+    text = spec.strip()
+    if text == "max":
+        return DEFAULT_MAX
+    parts = text.replace(":", " ").split()
+    if len(parts) != 2:
+        raise CgroupOpError("INVALID_TARGET", f"Expected quota_us:period_us or max, got {spec!r}")
+    if parts[0] == "max":
+        if not parts[1].isdecimal():
+            raise CgroupOpError("INVALID_TARGET", "Invalid period_us")
+        period = int(parts[1])
+        if not 1000 <= period <= 1_000_000:
+            raise CgroupOpError("INVALID_TARGET", "period_us out of 1000..1000000")
+        return f"max {period}"
+    if not (parts[0].isdecimal() and parts[1].isdecimal()):
+        raise CgroupOpError("INVALID_TARGET", "Non-numeric quota or period")
+    quota, period = int(parts[0]), int(parts[1])
+    if not (1000 <= period <= 1_000_000 and 1000 <= quota <= 16 * period):
+        raise CgroupOpError("INVALID_TARGET", "quota_us or period_us out of safe bounds")
+    return f"{quota} {period}"
+
+
+def read_cpu_controls(cg_dir: Path):
+    try:
+        weight = int((cg_dir / "cpu.weight").read_text(encoding="utf-8").strip())
+        raw_max = " ".join((cg_dir / "cpu.max").read_text(encoding="utf-8").strip().split())
+        stat = {}
+        stat_file = cg_dir / "cpu.stat"
+        if stat_file.is_file():
+            for line in stat_file.read_text(encoding="utf-8").splitlines():
+                parts = line.strip().split()
+                if len(parts) == 2 and parts[1].isdecimal():
+                    stat[parts[0]] = int(parts[1])
+        procs_file = cg_dir / "cgroup.procs"
+        pids = (
+            [int(s) for s in procs_file.read_text(encoding="utf-8").split() if s.isdecimal()]
+            if procs_file.is_file()
+            else []
+        )
+        cg_id = cg_dir.stat().st_ino
+    except (OSError, ValueError) as exc:
+        raise CgroupOpError("STATUS_READ_FAILED", f"Failed reading cgroupfs: {exc}") from exc
+    if not 1 <= weight <= 10000 or not raw_max:
+        raise CgroupOpError("VERIFY_FAILED", "Corrupt cpu.weight or cpu.max value")
+    return {
+        "cgroup_id": cg_id,
+        "cpu_weight": weight,
+        "cpu_max": raw_max,
+        "cpu_stat": {
+            "usage_usec": stat.get("usage_usec", 0),
+            "nr_periods": stat.get("nr_periods", 0),
+            "nr_throttled": stat.get("nr_throttled", 0),
+            "throttled_usec": stat.get("throttled_usec", 0),
+        },
+        "tasks": len(pids),
+    }
+
+
+def write_control(path: Path, text: str):
+    try:
+        path.write_text(text + "\n", encoding="utf-8")
+    except PermissionError as exc:
+        raise CgroupOpError("PERMISSION_DENIED", str(exc)) from exc
+    except OSError as exc:
+        raise CgroupOpError("APPLY_FAILED", str(exc)) from exc
+
+
+def runtime_paths(runtime_dir: Path, group: str):
+    safe = GROUP_PATTERN.fullmatch(group)
+    suffix = group if safe else "invalid"
+    snapshot = RequestSnapshot(runtime_dir / f"{suffix}.state.json")
+    baseline = runtime_dir / f"{suffix}.baseline.json"
+    seen = runtime_dir / f"{suffix}.ids"
+    return snapshot, baseline, seen
+
+
+def read_baseline(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def cmd_status(args):
+    snapshot, baseline_path, _ = runtime_paths(args.runtime_dir, args.group)
+    snap = {"in_flight_request_id": None, "last_switch_result": None}
+    try:
+        cg_dir = valid_group(args.cgroup_root, args.group)
+        for _ in range(3):
+            snap = snapshot.read()
+            controls = read_cpu_controls(cg_dir)
+            base = read_baseline(baseline_path)
+            if snap == snapshot.read():
+                break
+        else:
+            raise CgroupOpError("BUSY", "Concurrent state update during status read")
+        managed = base is not None
+        if managed and (
+            controls["cgroup_id"] != base["cgroup_id"]
+            or (controls["cpu_weight"], controls["cpu_max"])
+            != (base["target_weight"], base["target_max"])
+        ):
+            raise CgroupOpError("VERIFY_FAILED", "External modification detected on managed cgroup")
+        payload = {
+            "schema_version": "1.1",
+            "ts_ms": now_ms(),
+            "ok": True,
+            "group": args.group,
+            "cgroup_id": controls["cgroup_id"],
+            "cpu_weight": controls["cpu_weight"],
+            "cpu_max": controls["cpu_max"],
+            "cpu_stat": controls["cpu_stat"],
+            "tasks": controls["tasks"],
+            "managed_by_agent": managed,
+            "baseline": (
+                {"cpu_weight": base["baseline_weight"], "cpu_max": base["baseline_max"]}
+                if base
+                else None
+            ),
+            "error_code": None,
+            "in_flight_request_id": snap["in_flight_request_id"],
+            "last_cgroup_result": snap["last_switch_result"],
+        }
+        emit(payload)
+        return 0
+    except CgroupOpError as exc:
+        log_err(exc)
+        with_snap = snapshot._read()
+        emit(
+            {
+                "schema_version": "1.1",
+                "ts_ms": now_ms(),
+                "ok": False,
+                "group": args.group,
+                "cgroup_id": None,
+                "cpu_weight": None,
+                "cpu_max": None,
+                "cpu_stat": None,
+                "tasks": None,
+                "managed_by_agent": None,
+                "baseline": None,
+                "error_code": exc.code,
+                "in_flight_request_id": with_snap["in_flight_request_id"],
+                "last_cgroup_result": with_snap["last_switch_result"],
+            }
+        )
+        return 1
+
+
+def mutate(args, *, is_reset: bool):
+    started = time.monotonic_ns()
+    args.runtime_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    snapshot, baseline_path, seen_dir = runtime_paths(args.runtime_dir, args.group)
+    marker = seen_dir / hashlib.sha256(args.request_id.encode("utf-8")).hexdigest()
+    admitted = {}
+
+    def response(prev_w, prev_m, cur_w, cur_m, error=None, recovery="not_needed"):
+        return {
+            "schema_version": "1.1",
+            "request_id": args.request_id,
+            "group": args.group,
+            "ok": error is None,
+            "previous_weight": prev_w,
+            "previous_max": prev_m,
+            "cpu_weight": cur_w,
+            "cpu_max": cur_m,
+            "elapsed_ms": int((time.monotonic_ns() - started) // 1_000_000),
+            "error_code": error,
+            "recovery": recovery,
+        }
+
+    def prepare():
+        shared = snapshot._read()
+        if shared["in_flight_request_id"] is not None:
+            raise SwitchBusy()
+        if (
+            marker.exists()
+            or (shared["last_switch_result"] or {}).get("request_id") == args.request_id
+        ):
+            raise SwitchBusy()
+        cg_dir = valid_group(args.cgroup_root, args.group)
+        current = read_cpu_controls(cg_dir)
+        base = read_baseline(baseline_path)
+        if base is not None and (
+            current["cgroup_id"] != base["cgroup_id"]
+            or (current["cpu_weight"], current["cpu_max"])
+            != (base["target_weight"], base["target_max"])
+        ):
+            raise CgroupOpError("VERIFY_FAILED", "Managed cgroup modified externally")
+        if is_reset:
+            target_w = base["baseline_weight"] if base else DEFAULT_WEIGHT
+            target_m = base["baseline_max"] if base else DEFAULT_MAX
+            if base is None and (
+                current["cpu_weight"] != DEFAULT_WEIGHT or current["cpu_max"] != DEFAULT_MAX
+            ):
+                raise CgroupOpError("VERIFY_FAILED", "Refusing reset on unmanaged non-default cgroup")
+        else:
+            if not 1 <= args.cpu_weight <= 10000:
+                raise CgroupOpError("INVALID_TARGET", "cpu_weight must be within 1..10000")
+            target_w = args.cpu_weight
+            target_m = parse_cpu_max(args.cpu_max) if args.cpu_max else current["cpu_max"]
+        admitted.update(
+            cg_dir=cg_dir,
+            current=current,
+            base=base,
+            target_w=target_w,
+            target_m=target_m,
+        )
+
+    def apply():
+        cg_dir = admitted["cg_dir"]
+        prev = admitted["current"]
+        prev_w, prev_m = prev["cpu_weight"], prev["cpu_max"]
+        base = admitted["base"]
+        base_w = base["baseline_weight"] if base else prev_w
+        base_m = base["baseline_max"] if base else prev_m
+        target_w, target_m = admitted["target_w"], admitted["target_m"]
+        attempted = False
+        try:
+            seen_dir.mkdir(mode=0o700, exist_ok=True)
+            marker.touch(exist_ok=False)
+            if args.delay_ms > 0:
+                time.sleep(args.delay_ms / 1000.0)
+            live = read_cpu_controls(cg_dir)
+            if (live["cpu_weight"], live["cpu_max"], live["cgroup_id"]) != (
+                prev_w,
+                prev_m,
+                prev["cgroup_id"],
+            ):
+                return response(prev_w, prev_m, live["cpu_weight"], live["cpu_max"], "VERIFY_FAILED")
+            attempted = True
+            write_control(cg_dir / "cpu.weight", str(target_w))
+            if args.fault == "max_write_fail" and not is_reset:
+                raise CgroupOpError("APPLY_FAILED", "Injected cpu.max write failure")
+            write_control(cg_dir / "cpu.max", target_m)
+            verified = read_cpu_controls(cg_dir)
+            if args.fault == "verify_mismatch" and not is_reset:
+                raise CgroupOpError("VERIFY_FAILED", "Injected post-write readback mismatch")
+            if (verified["cpu_weight"], verified["cpu_max"]) != (target_w, target_m):
+                raise CgroupOpError("VERIFY_FAILED", "Kernel readback differs from requested limits")
+            if is_reset or (target_w == base_w and target_m == base_m):
+                baseline_path.unlink(missing_ok=True)
+            else:
+                write_json_atomic(
+                    baseline_path,
+                    {
+                        "cgroup_id": verified["cgroup_id"],
+                        "baseline_weight": base_w,
+                        "baseline_max": base_m,
+                        "target_weight": target_w,
+                        "target_max": target_m,
+                        "request_id": args.request_id,
+                    },
+                )
+            return response(prev_w, prev_m, verified["cpu_weight"], verified["cpu_max"])
+        except CgroupOpError as exc:
+            log_err(exc)
+            if not attempted:
+                return response(prev_w, prev_m, prev_w, prev_m, exc.code, "not_needed")
+            # Atomic rollback to baseline when a multi-knob cgroup update fails mid-way.
+            try:
+                write_control(cg_dir / "cpu.weight", str(base_w))
+                write_control(cg_dir / "cpu.max", base_m)
+                restored = read_cpu_controls(cg_dir)
+                ok_restore = (restored["cpu_weight"], restored["cpu_max"]) == (base_w, base_m)
+                if ok_restore:
+                    baseline_path.unlink(missing_ok=True)
+                return response(
+                    prev_w,
+                    prev_m,
+                    restored["cpu_weight"],
+                    restored["cpu_max"],
+                    exc.code,
+                    "restored_default" if ok_restore else "recovery_failed",
+                )
+            except CgroupOpError:
+                return response(prev_w, prev_m, None, None, exc.code, "recovery_failed")
+
+    try:
+        result = snapshot.execute(args.request_id, apply, prepare=prepare)
+    except CgroupOpError as exc:
+        log_err(exc)
+        cur = admitted.get("current") or {}
+        result = response(
+            cur.get("cpu_weight"),
+            cur.get("cpu_max"),
+            cur.get("cpu_weight"),
+            cur.get("cpu_max"),
+            exc.code,
+        )
+    except SwitchBusy:
+        cur = {}
+        try:
+            cur = read_cpu_controls(valid_group(args.cgroup_root, args.group))
+        except CgroupOpError:
+            pass
+        result = response(
+            cur.get("cpu_weight"),
+            cur.get("cpu_max"),
+            cur.get("cpu_weight"),
+            cur.get("cpu_max"),
+            "BUSY",
+        )
+    emit(result)
+    return 0 if result["ok"] else 1
+
+
+def read_linux_host_counters():
+    proc_stat = Path("/proc/stat")
+    if not proc_stat.is_file():
+        return None
+    lines = proc_stat.read_text(encoding="utf-8").splitlines()
+    cpu_parts = lines[0].split()
+    total = sum(int(x) for x in cpu_parts[1:9])
+    idle = int(cpu_parts[4]) + int(cpu_parts[5])
+    ctxt = next((int(l.split()[1]) for l in lines if l.startswith("ctxt ")), 0)
+    runq = next((float(l.split()[1]) for l in lines if l.startswith("procs_running ")), 0.0)
+    psi = 0.0
+    psi_path = Path("/proc/pressure/cpu")
+    if psi_path.is_file():
+        for part in psi_path.read_text(encoding="utf-8").splitlines()[0].split():
+            if part.startswith("avg10="):
+                psi = float(part.split("=", 1)[1])
+                break
+    return total, idle, ctxt, runq, psi
+
+
+def cmd_sample(args):
+    cg_dir = valid_group(args.cgroup_root, args.group)
+    stream_id = uuid.uuid4().hex
+    interval = args.interval_ms / 1000.0
+    feed = []
+    if args.ebpf_events:
+        feed = [
+            json.loads(line)
+            for line in args.ebpf_events.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    prev_controls = read_cpu_controls(cg_dir)
+    prev_host = read_linux_host_counters()
+    last_ts = 0
+    idx = 0
+    limit = len(feed) if feed else args.max_windows
+    while limit is None or idx < limit:
+        if args.sync_stdin:
+            token = sys.stdin.readline()
+            if not token:
+                break
+        elif idx > 0 or not feed:
+            time.sleep(interval)
+        controls = read_cpu_controls(cg_dir)
+        stat_prev = prev_controls["cpu_stat"]
+        stat_cur = controls["cpu_stat"]
+        hook_row = feed[idx] if feed else None
+        idx += 1
+        if hook_row and "sim_stat_delta" in hook_row:
+            sim = hook_row["sim_stat_delta"]
+            throttled = controls["cpu_max"].split()[0] != "max" or controls["cpu_weight"] < 100
+            usage_delta = int(sim["throttled_usage_usec"] if throttled else sim["usage_usec"])
+            nr_periods_delta = 10
+            nr_throttled_delta = int(sim.get("nr_throttled_when_capped", 4) if throttled else 0)
+            throttled_usec_delta = int(sim.get("throttled_usec_when_capped", 340000) if throttled else 0)
+        else:
+            usage_delta = max(0, stat_cur["usage_usec"] - stat_prev["usage_usec"])
+            nr_periods_delta = max(0, stat_cur["nr_periods"] - stat_prev["nr_periods"])
+            nr_throttled_delta = max(0, stat_cur["nr_throttled"] - stat_prev["nr_throttled"])
+            throttled_usec_delta = max(0, stat_cur["throttled_usec"] - stat_prev["throttled_usec"])
+        prev_controls = controls
+
+        if hook_row and "system" in hook_row:
+            sys_row = hook_row["system"]
+            throttled = controls["cpu_max"].split()[0] != "max" or controls["cpu_weight"] < 100
+            cpu_util = float(sys_row.get("throttled_cpu_util", sys_row["cpu_util"]) if throttled else sys_row["cpu_util"])
+            runq = float(sys_row.get("runq_len_avg", 2.0))
+            ctxt_per_s = int(sys_row.get("ctxt_per_s", 400))
+            psi = float(sys_row.get("throttled_psi_pct", sys_row.get("cpu_psi_some_pct", 0.0)) if throttled else sys_row.get("cpu_psi_some_pct", 0.0))
+            last_ts = int(hook_row.get("ts_ms") or max(last_ts + args.interval_ms, now_ms()))
+        else:
+            cur_host = read_linux_host_counters()
+            if prev_host and cur_host:
+                dt = cur_host[0] - prev_host[0]
+                di = cur_host[1] - prev_host[1]
+                cpu_util = round(1.0 - di / dt, 4) if dt > 0 else 0.0
+                ctxt_per_s = int(max(0, cur_host[2] - prev_host[2]) / max(interval, 0.001))
+                runq = cur_host[3]
+                psi = cur_host[4]
+                prev_host = cur_host
+            else:
+                cpu_util, runq, ctxt_per_s, psi = 0.0, 0.0, 0, 0.0
+            last_ts = max(last_ts + 1, now_ms())
+
+        if hook_row and "ebpf_hook" in hook_row:
+            raw_hook = dict(hook_row["ebpf_hook"])
+            throttled = controls["cpu_max"].split()[0] != "max" or controls["cpu_weight"] < 100
+            if throttled and "throttled_runq_lat_p99_us" in raw_hook:
+                raw_hook["runq_lat_p99_us"] = raw_hook["throttled_runq_lat_p99_us"]
+            raw_hook.pop("throttled_runq_lat_p99_us", None)
+            ebpf_info = {
+                "attached": bool(raw_hook.get("attached", True)),
+                "source": raw_hook.get("source", "ebpf_tracepoint"),
+                "probes": raw_hook.get("probes", PROBES),
+                "wakeup_events": int(raw_hook.get("wakeup_events", 0)),
+                "switch_events": int(raw_hook.get("switch_events", 0)),
+                "runq_lat_p99_us": raw_hook.get("runq_lat_p99_us"),
+                "runq_lat_samples": int(raw_hook.get("runq_lat_samples", 0)),
+            }
+        else:
+            # Without an attached eBPF tracepoint feed, report attached=false and null latency
+            # so the Agent enforces small-sample / missing-probe safety protection.
+            ebpf_info = {
+                "attached": False,
+                "source": "cgroupfs_only",
+                "probes": [],
+                "wakeup_events": 0,
+                "switch_events": 0,
+                "runq_lat_p99_us": None,
+                "runq_lat_samples": 0,
+            }
+
+        sample_doc = {
+            "schema_version": "1.1",
+            "sample_id": f"{stream_id}:{idx}",
+            "ts_ms": last_ts,
+            "window_ms": args.interval_ms,
+            "active_policy": "default",
+            "workload_features": {
+                "cpu_util": cpu_util,
+                "iowait_pct": 0.0,
+                "runq_len_avg": runq,
+                "ctxt_per_s": ctxt_per_s,
+                "voluntary_ctxt_ratio": None,
+            },
+            "perf_feedback": {
+                "cpu_psi_some_pct": psi,
+                "sched_lat_p99_us": ebpf_info["runq_lat_p99_us"],
+                "sched_lat_samples": ebpf_info["runq_lat_samples"],
+            },
+            "cgroup_stats": {
+                "group": args.group,
+                "cgroup_id": controls["cgroup_id"],
+                "cpu_weight": controls["cpu_weight"],
+                "cpu_max": controls["cpu_max"],
+                "tasks": controls["tasks"],
+                "usage_usec_delta": usage_delta,
+                "nr_periods_delta": nr_periods_delta,
+                "nr_throttled_delta": nr_throttled_delta,
+                "throttled_usec_delta": throttled_usec_delta,
+                "ebpf_hook": ebpf_info,
+            },
+        }
+        emit(sample_doc)
+    return 0
+
+
+def build_parser():
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    cli.add_argument("--cgroup-root", type=Path, default=DEFAULT_CGROUP_ROOT)
+    cli.add_argument("--runtime-dir", type=Path, default=DEFAULT_RUNTIME)
+    cli.add_argument("--fault", choices=("none", "max_write_fail", "verify_mismatch"), default="none")
+    cli.add_argument("--delay-ms", type=int, default=0)
+    sub = cli.add_subparsers(dest="command", required=True)
+
+    p_sample = sub.add_parser("sample", allow_abbrev=False)
+    p_sample.add_argument("--interval-ms", type=int, default=1000)
+    p_sample.add_argument("--cgroup", dest="group", required=True)
+    p_sample.add_argument("--ebpf-events", type=Path)
+    p_sample.add_argument("--max-windows", type=int)
+    p_sample.add_argument("--sync-stdin", action="store_true")
+
+    p_cg = sub.add_parser("cgroup", allow_abbrev=False)
+    cg_sub = p_cg.add_subparsers(dest="action", required=True)
+
+    p_status = cg_sub.add_parser("status", allow_abbrev=False)
+    p_status.add_argument("--group", required=True)
+
+    p_set = cg_sub.add_parser("set", allow_abbrev=False)
+    p_set.add_argument("--request-id", required=True)
+    p_set.add_argument("--group", required=True)
+    p_set.add_argument("--cpu-weight", type=int, required=True)
+    p_set.add_argument("--cpu-max")
+
+    p_reset = cg_sub.add_parser("reset", allow_abbrev=False)
+    p_reset.add_argument("--request-id", required=True)
+    p_reset.add_argument("--group", required=True)
+    return cli
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    if args.command == "sample":
+        if args.interval_ms <= 0:
+            raise SystemExit(2)
+        try:
+            return cmd_sample(args)
+        except CgroupOpError as exc:
+            log_err(exc)
+            return 1
+        except KeyboardInterrupt:
+            return 0
+    if args.action == "status":
+        return cmd_status(args)
+    return mutate(args, is_reset=(args.action == "reset"))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

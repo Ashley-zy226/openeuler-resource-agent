@@ -1,0 +1,1710 @@
+{
+  "busy": {
+    "active_policy": "scx_rusty",
+    "error_code": null,
+    "in_flight_request_id": null,
+    "last_switch_result": {
+      "active_policy": "scx_rusty",
+      "elapsed_ms": 323,
+      "error_code": null,
+      "ok": true,
+      "previous_policy": "default",
+      "recovery": "not_needed",
+      "request_id": "00000000000000000000000000000002",
+      "schema_version": "1.1"
+    },
+    "managed_by_agent": true,
+    "ok": true,
+    "pid": 1001,
+    "sched_ext_state": "enabled",
+    "schema_version": "1.1",
+    "ts_ms": 1797329027269
+  },
+  "events": [
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329007341,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "before",
+      "status": {
+        "active_policy": "default",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": null,
+        "managed_by_agent": false,
+        "ok": true,
+        "pid": null,
+        "sched_ext_state": "disabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329007336
+      }
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329008388,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.0,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329008",
+        "schema_version": "1.1",
+        "ts_ms": 1797329008387,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 85,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329008388,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329008",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329008387,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329009389,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.18,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329009",
+        "schema_version": "1.1",
+        "ts_ms": 1797329009389,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 70,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329009389,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329009",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329009389,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329010391,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.18,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329010",
+        "schema_version": "1.1",
+        "ts_ms": 1797329010390,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 72,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329010391,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329010",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329010390,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329011392,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.14,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329011",
+        "schema_version": "1.1",
+        "ts_ms": 1797329011392,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0,
+          "ctxt_per_s": 69,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329011392,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329011",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329011392,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329012394,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.14,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329012",
+        "schema_version": "1.1",
+        "ts_ms": 1797329012393,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 94,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329012394,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329012",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329012393,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329013395,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.12,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329013",
+        "schema_version": "1.1",
+        "ts_ms": 1797329013395,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 84,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329013395,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329013",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329013395,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329014397,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.12,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329014",
+        "schema_version": "1.1",
+        "ts_ms": 1797329014396,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.005,
+          "ctxt_per_s": 80,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.005,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329014397,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329014",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329014396,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329015398,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.09,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329015",
+        "schema_version": "1.1",
+        "ts_ms": 1797329015398,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0,
+          "ctxt_per_s": 82,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329015398,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329015",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329015398,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329016400,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.09,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329016",
+        "schema_version": "1.1",
+        "ts_ms": 1797329016400,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.01,
+          "ctxt_per_s": 79,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.01,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329016400,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329016",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329016400,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329017402,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.08,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329017",
+        "schema_version": "1.1",
+        "ts_ms": 1797329017402,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.1472,
+          "ctxt_per_s": 144,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.1472,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329017402,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329017",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329017402,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329018404,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 0.08,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329018",
+        "schema_version": "1.1",
+        "ts_ms": 1797329018403,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 90,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 1,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329018404,
+      "reason": "awaiting_confirmation",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329018",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329018403,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329019406,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 1.51,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329019",
+        "schema_version": "1.1",
+        "ts_ms": 1797329019405,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 71,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 2,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329019406,
+      "reason": "confirmed_policy_change",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329019",
+      "sched_lat_samples": 0,
+      "target": "scx_rusty",
+      "ts_ms": 1797329019405,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329019477,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "before_switch",
+      "status": {
+        "active_policy": "default",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": null,
+        "managed_by_agent": false,
+        "ok": true,
+        "pid": null,
+        "sched_ext_state": "disabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329019472
+      }
+    },
+    {
+      "event": "switch_requested",
+      "event_ts_ms": 1797329019477,
+      "reason": "confirmed_policy_change",
+      "request_id": "00000000000000000000000000000002",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329019",
+      "target": "scx_rusty"
+    },
+    {
+      "event": "switch_result",
+      "event_ts_ms": 1797329019869,
+      "request_id": "00000000000000000000000000000002",
+      "result": {
+        "active_policy": "scx_rusty",
+        "elapsed_ms": 323,
+        "error_code": null,
+        "ok": true,
+        "previous_policy": "default",
+        "recovery": "not_needed",
+        "request_id": "00000000000000000000000000000002",
+        "schema_version": "1.1"
+      },
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329019",
+      "target": "scx_rusty"
+    },
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329019935,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "busy",
+      "status": {
+        "active_policy": "scx_rusty",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": {
+          "active_policy": "scx_rusty",
+          "elapsed_ms": 323,
+          "error_code": null,
+          "ok": true,
+          "previous_policy": "default",
+          "recovery": "not_needed",
+          "request_id": "00000000000000000000000000000002",
+          "schema_version": "1.1"
+        },
+        "managed_by_agent": true,
+        "ok": true,
+        "pid": 1001,
+        "sched_ext_state": "enabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329019920
+      }
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329020413,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 1.51,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329020",
+        "schema_version": "1.1",
+        "ts_ms": 1797329020411,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.9951,
+          "ctxt_per_s": 699,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 5.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "event": "window_reset",
+      "event_ts_ms": 1797329020413,
+      "reason": "duplicate_or_stale",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329020"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329021419,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 8.66,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329021",
+        "schema_version": "1.1",
+        "ts_ms": 1797329021418,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 239,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329021419,
+      "reason": "observe_after_switch",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329021",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329021418,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329022426,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 8.66,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329022",
+        "schema_version": "1.1",
+        "ts_ms": 1797329022424,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 270,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329022426,
+      "reason": "observe_after_switch",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329022",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329022424,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329023433,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 12.53,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329023",
+        "schema_version": "1.1",
+        "ts_ms": 1797329023431,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 267,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329023433,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329023",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329023431,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329024444,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 16.6,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329024",
+        "schema_version": "1.1",
+        "ts_ms": 1797329024443,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 261,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329024444,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329024",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329024443,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329025448,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 16.6,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329025",
+        "schema_version": "1.1",
+        "ts_ms": 1797329025447,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 248,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 5.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329025448,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329025",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329025447,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329026482,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 19.39,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329026",
+        "schema_version": "1.1",
+        "ts_ms": 1797329026462,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 258,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329026482,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329026",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329026462,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329027473,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 19.39,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329027",
+        "schema_version": "1.1",
+        "ts_ms": 1797329027471,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 317,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329027473,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329027",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329027471,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329028477,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 23.48,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329028",
+        "schema_version": "1.1",
+        "ts_ms": 1797329028473,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 367,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329028477,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329028",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329028473,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329029481,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 23.48,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329029",
+        "schema_version": "1.1",
+        "ts_ms": 1797329029475,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 357,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329029481,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329029",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329029475,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329030493,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 28.29,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329030",
+        "schema_version": "1.1",
+        "ts_ms": 1797329030489,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 357,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329030493,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329030",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329030489,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329031510,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 28.29,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329031",
+        "schema_version": "1.1",
+        "ts_ms": 1797329031509,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 360,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329031510,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329031",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329031509,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329032531,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 32.04,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329032",
+        "schema_version": "1.1",
+        "ts_ms": 1797329032530,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 378,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329032531,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329032",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329032530,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329033544,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 32.04,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329033",
+        "schema_version": "1.1",
+        "ts_ms": 1797329033542,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 354,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329033544,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329033",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329033542,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329034583,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 35.47,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329034",
+        "schema_version": "1.1",
+        "ts_ms": 1797329034565,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 354,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329034583,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329034",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329034565,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329035588,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 35.47,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329035",
+        "schema_version": "1.1",
+        "ts_ms": 1797329035576,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.995,
+          "ctxt_per_s": 347,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 4.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 0.995,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329035588,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329035",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329035576,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329036591,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 38.28,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329036",
+        "schema_version": "1.1",
+        "ts_ms": 1797329036589,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 1.0,
+          "ctxt_per_s": 361,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 3.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 1.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329036591,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329036",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329036589,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329037591,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 38.28,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329037",
+        "schema_version": "1.1",
+        "ts_ms": 1797329037591,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.7,
+          "ctxt_per_s": 339,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 0,
+      "cpu_util": 0.7,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329037591,
+      "reason": "policy_already_matches",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329037",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329037591,
+      "usable_sched_lat_p99_us": null,
+      "workload": "cpu_busy"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329038593,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 35.15,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329038",
+        "schema_version": "1.1",
+        "ts_ms": 1797329038593,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0,
+          "ctxt_per_s": 109,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 1,
+      "cpu_util": 0.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329038593,
+      "reason": "awaiting_confirmation",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329038",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329038593,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329039597,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "scx_rusty",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 35.15,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329039",
+        "schema_version": "1.1",
+        "ts_ms": 1797329039596,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.01,
+          "ctxt_per_s": 85,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "scx_rusty",
+      "confirmed_windows": 2,
+      "cpu_util": 0.01,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329039597,
+      "reason": "confirmed_policy_change",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329039",
+      "sched_lat_samples": 0,
+      "target": "default",
+      "ts_ms": 1797329039596,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329039628,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "before_switch",
+      "status": {
+        "active_policy": "scx_rusty",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": {
+          "active_policy": "scx_rusty",
+          "elapsed_ms": 323,
+          "error_code": null,
+          "ok": true,
+          "previous_policy": "default",
+          "recovery": "not_needed",
+          "request_id": "00000000000000000000000000000002",
+          "schema_version": "1.1"
+        },
+        "managed_by_agent": true,
+        "ok": true,
+        "pid": 1001,
+        "sched_ext_state": "enabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329039625
+      }
+    },
+    {
+      "event": "switch_requested",
+      "event_ts_ms": 1797329039628,
+      "reason": "confirmed_policy_change",
+      "request_id": "00000000000000000000000000000003",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329039",
+      "target": "default"
+    },
+    {
+      "event": "switch_result",
+      "event_ts_ms": 1797329039762,
+      "request_id": "00000000000000000000000000000003",
+      "result": {
+        "active_policy": "default",
+        "elapsed_ms": 102,
+        "error_code": null,
+        "ok": true,
+        "previous_policy": "scx_rusty",
+        "recovery": "not_needed",
+        "request_id": "00000000000000000000000000000003",
+        "schema_version": "1.1"
+      },
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329039",
+      "target": "default"
+    },
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329039793,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "restored",
+      "status": {
+        "active_policy": "default",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": {
+          "active_policy": "default",
+          "elapsed_ms": 102,
+          "error_code": null,
+          "ok": true,
+          "previous_policy": "scx_rusty",
+          "recovery": "not_needed",
+          "request_id": "00000000000000000000000000000003",
+          "schema_version": "1.1"
+        },
+        "managed_by_agent": false,
+        "ok": true,
+        "pid": null,
+        "sched_ext_state": "disabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329039790
+      }
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329040599,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 28.78,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329040",
+        "schema_version": "1.1",
+        "ts_ms": 1797329040598,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0704,
+          "ctxt_per_s": 380,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 2.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "event": "window_reset",
+      "event_ts_ms": 1797329040599,
+      "reason": "duplicate_or_stale",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329040"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329041601,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 28.78,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329041",
+        "schema_version": "1.1",
+        "ts_ms": 1797329041600,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0051,
+          "ctxt_per_s": 90,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.0051,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329041601,
+      "reason": "verify_default",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329041",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329041600,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329042603,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 23.57,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329042",
+        "schema_version": "1.1",
+        "ts_ms": 1797329042603,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0,
+          "ctxt_per_s": 77,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.0,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329042604,
+      "reason": "verify_default",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329042",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329042603,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "sample",
+      "event_ts_ms": 1797329043606,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample": {
+        "active_policy": "default",
+        "cgroup_stats": null,
+        "perf_feedback": {
+          "cpu_psi_some_pct": 23.57,
+          "sched_lat_p99_us": null,
+          "sched_lat_samples": 0
+        },
+        "sample_id": "run-01:1797329043",
+        "schema_version": "1.1",
+        "ts_ms": 1797329043605,
+        "window_ms": 1000,
+        "workload_features": {
+          "cpu_util": 0.0149,
+          "ctxt_per_s": 91,
+          "iowait_pct": 0.0,
+          "runq_len_avg": 1.0,
+          "voluntary_ctxt_ratio": null
+        }
+      }
+    },
+    {
+      "active_policy": "default",
+      "confirmed_windows": 0,
+      "cpu_util": 0.0149,
+      "dry_run": false,
+      "event": "decision",
+      "event_ts_ms": 1797329043606,
+      "reason": "verify_default",
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "sample_id": "run-01:1797329043",
+      "sched_lat_samples": 0,
+      "target": null,
+      "ts_ms": 1797329043605,
+      "usable_sched_lat_p99_us": null,
+      "workload": "idle"
+    },
+    {
+      "event": "roundtrip_status",
+      "event_ts_ms": 1797329043637,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "stage": "final",
+      "status": {
+        "active_policy": "default",
+        "error_code": null,
+        "in_flight_request_id": null,
+        "last_switch_result": {
+          "active_policy": "default",
+          "elapsed_ms": 102,
+          "error_code": null,
+          "ok": true,
+          "previous_policy": "scx_rusty",
+          "recovery": "not_needed",
+          "request_id": "00000000000000000000000000000003",
+          "schema_version": "1.1"
+        },
+        "managed_by_agent": false,
+        "ok": true,
+        "pid": null,
+        "sched_ext_state": "disabled",
+        "schema_version": "1.1",
+        "ts_ms": 1797329043634
+      }
+    },
+    {
+      "event": "roundtrip_completed",
+      "event_ts_ms": 1797329043638,
+      "run_id": "roundtrip-evidence-00000000000000000000000000000001",
+      "verified_switches": 2
+    }
+  ],
+  "final": {
+    "active_policy": "default",
+    "error_code": null,
+    "in_flight_request_id": null,
+    "last_switch_result": {
+      "active_policy": "default",
+      "elapsed_ms": 102,
+      "error_code": null,
+      "ok": true,
+      "previous_policy": "scx_rusty",
+      "recovery": "not_needed",
+      "request_id": "00000000000000000000000000000003",
+      "schema_version": "1.1"
+    },
+    "managed_by_agent": false,
+    "ok": true,
+    "pid": null,
+    "sched_ext_state": "disabled",
+    "schema_version": "1.1",
+    "ts_ms": 1797329043703
+  },
+  "start": 1797329017223,
+  "stop": 1797329037308
+}

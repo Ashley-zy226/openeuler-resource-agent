@@ -1,0 +1,20 @@
+{
+  "p99_limit_us": 5000,
+  "miss_limit_pct": 1,
+  "horizon_ms": 15000,
+  "load_ms": {
+    "scx_lavd": 754,
+    "scx_rusty": 323
+  },
+  "restore_ms": {
+    "scx_lavd": 1649,
+    "scx_rusty": 152
+  },
+  "min_gain_pct": 5,
+  "min_blocks": 5,
+  "confidence_level": 0.9,
+  "confirm_windows": 2,
+  "min_residency_ms": 2000,
+  "min_tasks": 100,
+  "cpu_busy": 0.7
+}

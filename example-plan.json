@@ -1,0 +1,62 @@
+{
+  "version": "5.1.0",
+  "source": "local",
+  "notice": null,
+  "objective": "balanced",
+  "recommendation": "以等权分组为对照，比较动态保护的前台 P99 与后台吞吐，保留退化回退。",
+  "model_comment": null,
+  "execution": false,
+  "proposed_skill": "fg.weight.v402",
+  "historical_evidence": {
+    "dataset": "block",
+    "block": 1,
+    "mode": "historical_replay",
+    "windows": 75,
+    "changes": [
+      {
+        "window": 17,
+        "time_s": 3.401,
+        "reason": "protect",
+        "explanation": "连续两窗满足压力条件，进入保护",
+        "weight": 1000,
+        "busy_cores": 1.737,
+        "median_ms": 0.932,
+        "slow_1ms": 10,
+        "waits_300us": 1
+      },
+      {
+        "window": 33,
+        "time_s": 6.6,
+        "reason": "quiet",
+        "explanation": "连续三窗低压，恢复等权",
+        "weight": 100,
+        "busy_cores": 1.897,
+        "median_ms": 0.145,
+        "slow_1ms": 0,
+        "waits_300us": 0
+      },
+      {
+        "window": 47,
+        "time_s": 9.4,
+        "reason": "protect",
+        "explanation": "连续两窗满足压力条件，进入保护",
+        "weight": 1000,
+        "busy_cores": 1.73,
+        "median_ms": 0.942,
+        "slow_1ms": 10,
+        "waits_300us": 1
+      },
+      {
+        "window": 63,
+        "time_s": 12.6,
+        "reason": "quiet",
+        "explanation": "连续三窗低压，恢复等权",
+        "weight": 100,
+        "busy_cores": 1.895,
+        "median_ms": 0.14,
+        "slow_1ms": 0,
+        "waits_300us": 0
+      }
+    ]
+  }
+}

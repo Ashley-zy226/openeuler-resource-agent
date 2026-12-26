@@ -1,0 +1,70 @@
+{
+  "id": "4e4f88b0cb5842fc809cef010342e28b",
+  "source": "screen",
+  "provider": "deepseek",
+  "proposal": {
+    "target": "default",
+    "evidence": "cpu2_pairs",
+    "reason": "no_gain"
+  },
+  "state": "hold",
+  "scores": {
+    "scx_rusty": {
+      "raw_pct": [
+        -8.65,
+        -10.32,
+        -5.27
+      ],
+      "net_pct": [
+        -10.62,
+        -12.25,
+        -7.31
+      ],
+      "median_net_pct": -10.62,
+      "hits": 0,
+      "violations": {
+        "cpu_regression": 3
+      },
+      "verdict": "failed"
+    },
+    "scx_lavd": {
+      "raw_pct": [
+        1.74,
+        -0.46,
+        -0.26
+      ],
+      "net_pct": [
+        -3.37,
+        -5.46,
+        -5.27
+      ],
+      "median_net_pct": -5.27,
+      "hits": 0,
+      "violations": {
+        "cpu_regression": 2
+      },
+      "verdict": "failed"
+    }
+  },
+  "allowed": "default",
+  "transport": [
+    {
+      "round": 1,
+      "status": 200,
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 76,
+        "total_tokens": 663,
+        "prompt_cache_hit_tokens": 0
+      },
+      "model_matches_request": true,
+      "response": "tool_calls",
+      "elapsed_ms": 1044.0
+    }
+  ],
+  "profile": "cpu2",
+  "seconds": 15,
+  "restore": "default",
+  "ttl": 60,
+  "training_sha256": null
+}

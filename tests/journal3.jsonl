@@ -1,0 +1,10 @@
+{"event": "opened", "session": "session-3", "scope": "group-3", "ns": 0}
+{"event": "intent", "session": "session-3", "scope": "group-3", "ns": 4404327079, "request_id": "b3-request-1", "old": 100, "new": 1000, "window": "17"}
+{"event": "verified", "session": "session-3", "scope": "group-3", "ns": 4405660614, "request_id": "b3-request-1", "weight": 1000, "verified_ns": 4405649014}
+{"event": "intent", "session": "session-3", "scope": "group-3", "ns": 7602457031, "request_id": "b3-request-2", "old": 1000, "new": 100, "window": "33"}
+{"event": "verified", "session": "session-3", "scope": "group-3", "ns": 7603685064, "request_id": "b3-request-2", "weight": 100, "verified_ns": 7603677964}
+{"event": "intent", "session": "session-3", "scope": "group-3", "ns": 10402640850, "request_id": "b3-request-3", "old": 100, "new": 1000, "window": "47"}
+{"event": "verified", "session": "session-3", "scope": "group-3", "ns": 10406200146, "request_id": "b3-request-3", "weight": 1000, "verified_ns": 10406190545}
+{"event": "intent", "session": "session-3", "scope": "group-3", "ns": 15203844535, "request_id": "b3-request-4", "old": 1000, "new": 100, "window": "71"}
+{"event": "verified", "session": "session-3", "scope": "group-3", "ns": 15205948691, "request_id": "b3-request-4", "weight": 100, "verified_ns": 15205931691}
+{"event": "closed", "session": "session-3", "scope": "group-3", "ns": 16007685313}

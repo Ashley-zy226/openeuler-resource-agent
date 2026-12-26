@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EulerScope · 自主诊断控制台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#15233d;--muted:#63728b;--line:#e1e6ef;--blue:#335fea;--green:#007865;--bg:#f4f6fa}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid #d9e0ec;background:white;border-radius:8px;padding:8px 15px;font-weight:550;transition:.15s}
+button:hover:not(:disabled){border-color:#9bb0ef;color:var(--blue);background:#f3f6ff}
+button:disabled{opacity:.46;cursor:default}
+.primary,.primary:hover:not(:disabled){color:white;background:var(--blue);border-color:transparent}
+.primary:hover:not(:disabled){background:#244ddd}
+header{background:#122340;color:white}
+.wrap{width:94%;max-width:1240px;margin:auto}
+.flex,nav,.title,.line{display:flex;align-items:center;gap:12px}
+nav,.title,.line{justify-content:space-between}
+nav{height:64px}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:720}
+nav small{font-size:12px;color:#bdcce8;font-weight:500;letter-spacing:0}
+nav .flex:last-child{font-size:13px;color:#d7e3fe}
+.dot{display:inline-block;width:7px;height:7px;background:#4cdbbd;border-radius:50%}
+.title{margin:26px 0 20px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.6px}
+h2{font-size:16px}
+h3{font-size:14px}
+.sub,small{color:var(--muted);font-size:12px}
+.sub{font-size:13px;margin-top:3px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 8px #18295303;overflow:hidden}
+.pad{padding:20px 23px}
+#summary{display:grid;grid-template-columns:1.42fr repeat(3,1fr);margin-bottom:18px;padding:18px 0}
+.metric{padding:0 24px;min-width:0}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric b{display:block;font-size:23px;letter-spacing:-.6px;margin-top:2px;line-height:1.45}
+.metric:first-child b{font-size:19px;line-height:33px}
+.metric span{display:block;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(310px,31%) minmax(0,1fr);align-items:start;gap:18px}
+.right{display:grid;gap:18px;min-width:0}
+.tag,.ref{color:#3159cb;background:#eef3ff;padding:3px 9px;border-radius:6px;border:0;font-size:12px;font-weight:550}
+.ok{color:var(--green);background:#e4f8f1}
+.warn{color:#a4530e;background:#fff3df}
+#trace{padding:7px 12px 14px}
+.step{display:flex;text-align:left;gap:12px;position:relative;align-items:center;padding:10px 11px;width:100%;border:0;font-weight:500}
+.step:not(:last-child):before{content:"";position:absolute;left:24px;top:50%;height:100%;border-left:1px dashed #bbc8dc}
+.num{position:relative;display:grid;place-items:center;background:#eef3ff;color:var(--blue);border-radius:50%;width:27px;height:27px;font:600 12px ui-monospace,monospace;flex:none}
+.step .num.done{background:#e0f7f0;color:var(--green)}
+.step small{display:block;font:12px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+.step>span:last-child{margin-left:auto;flex:none}
+.step:hover{background:#f3f6ff}
+.lefthead{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+details{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin-top:10px}
+summary{cursor:pointer}
+.seg{display:flex;background:#f1f4f9;border-radius:7px;padding:3px}
+.seg button{font-size:12px;padding:4px 11px;border:0;background:transparent;color:var(--muted)}
+.seg [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #24365018;border-radius:5px}
+.legend{display:flex;gap:20px;font-size:12px;color:var(--muted);margin:12px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.group,.axis{display:grid;grid-template-columns:80px 1fr 82px;align-items:center;gap:13px}
+.group{margin:12px 0}
+.group small{display:block}
+.bars{background:repeating-linear-gradient(to right,#e3e9f2 0 1px,transparent 1px 20%);border-right:1px solid #a9b6c9}
+.bars{position:relative}.bars:before{content:"";position:absolute;left:80%;height:100%;width:1px;background:#8fa2be}.bar{height:18px;position:relative;border-radius:4px;min-width:1px;margin:6px 0;transition:.25s}
+.values{font:600 14px/24px ui-monospace,monospace;text-align:right}
+.axis div{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.banner{margin:16px 0;background:#eff8f6;border-left:3px solid #15a58e;border-radius:4px;padding:11px 14px;color:#116857}
+#answer{line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+.ref{padding:1px 6px;margin:0 2px}
+.link{color:var(--blue);border:0;padding:4px 6px;font-size:13px}
+footer{padding:25px 0 40px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+dialog{color:inherit;width:min(600px,94vw);border:0;border-radius:15px;padding:24px;box-shadow:0 20px 80px #0b1c3944}
+dialog::backdrop{background:#0c193970}
+dialog .line{margin-bottom:14px}
+textarea,select{width:100%;background:white;border:1px solid #ccd4e1;border-radius:8px;padding:10px;margin:6px 0 12px}
+pre{white-space:pre-wrap;word-break:break-all;background:#f3f6fa;font-size:13px;padding:16px;border-radius:8px;max-height:55vh;overflow:auto}
+[hidden]{display:none!important}
+#notice{font-size:13px;color:var(--muted);margin-bottom:18px}
+#source{color:#b2c6ed}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.metric{padding:6px 16px}#summary{grid-template-columns:1fr 1fr;padding:6px 0}.metric:nth-child(3){border:0}.title{margin-top:16px}.pad{padding:16px}.group,.axis{grid-template-columns:55px 1fr 65px;gap:8px}.values{font-size:12px}#source,nav small{display:none}.line{flex-wrap:wrap}.step{padding-block:6px}.title .flex{gap:7px}}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.candidate{padding:16px 20px;background:#f8faff;border:1px solid var(--line);border-radius:10px}
+.candidate .line{margin-bottom:9px;font-size:13px}
+.candidate .line:first-child{margin-bottom:15px}
+.bad{color:#ad5105}
+.costTrack{background:#dce5ee;height:5px;overflow:hidden;border-radius:4px}
+.costTrack div{height:100%}
+#ipcView table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px;white-space:nowrap}
+#ipcView td,#ipcView th{padding:10px;text-align:right;border-bottom:1px solid var(--line)}
+#ipcView th{color:var(--muted);font-weight:500}
+#ipcView :is(td,th):first-child{text-align:left}
+@media(max-width:800px){.compare{grid-template-columns:1fr}#ipcView .flex{flex-wrap:wrap}#ipcView .seg button{padding:5px 7px}.candidate{padding:12px}}
+</style>
+<header><nav class="wrap">
+<div class="brand flex"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#416df7"/><path d="M5 17h6l4-10 5 20 3-10h6" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="9" r="3" fill="#58efca"/></svg>EulerScope <small>RC 3.4</small></div>
+<div class="flex"><span id="source">openEuler 24.03 LTS SP3</span><i class="dot"></i>只读模式</div>
+</nav></header>
+<main class="wrap"><div class="flex" style="margin:20px 0 0"><button id="ipcTab">IPC 多目标规划</button><button id="cpuTab">CPU 诊断与授权</button></div>
+<section id="ipcView">
+<div class="title"><div><h1>多目标策略规划</h1><p class="sub">2 vCPU · 每个场景 3 个区组 · 每轮 15 秒 · 仅建议复测</p></div><span id="ipcLabel" class="tag warn"></span></div>
+<section class="card pad">
+<div class="line"><div class="seg" id="profiles"><button data-p="timer1">周期唤醒 timer1</button><button data-p="rpc1">进程通信 rpc1</button></div>
+<div class="flex"><small>预计持续时间</small><div class="seg" id="times"></div></div></div>
+<div id="ipcDecision" role="status" class="banner"></div>
+<div class="compare" id="candidates"></div>
+<p class="note">初筛要求至少 2/3 组 P99 降幅达到 10%，每组 P99 ≤ 5 ms、超期率 ≤ 1%、后台吞吐保留率 ≥ 98%。规划另要求最大单组往返耗时不超过预计持续时间的 10%。切换开销不计入请求 P99。</p>
+</section>
+<section class="card pad" style="margin-top:16px">
+<div class="line"><h2>逐组证据</h2><div class="flex"><button id="exportIPC">导出规划</button><button id="ipcModel" class="primary">DeepSeek 复核</button></div></div>
+<div style="overflow:auto"><table><thead><tr><th>区组 / 策略</th><th>默认 → 候选 P99 (µs)</th><th>降幅</th><th>超期率</th><th>后台保留</th><th>加载 + 恢复 (ms)</th><th>保护条件</th></tr></thead><tbody id="ipcRows"></tbody></table></div>
+<div id="ipcResponse" class="note"></div></section>
+<p class="sub" style="margin:16px 0 40px">仅用于固定策略筛选。持续时间是规划假设，未预测切换期间的实际延迟。正式结论还需现场、批后时钟和独立复测核验。</p>
+</section>
+<div id="cpuView" hidden>
+
+<section class="title"><div><h1>自主诊断控制台</h1><p class="sub">CPU 固定策略初筛　/　2 vCPU　·　18 轮实验　·　12 组配对</p></div>
+<div class="flex"><button id="play">▷　回放过程</button><button id="save">导出记录</button><button id="new" class="primary">＋ 新建诊断</button></div></section>
+<section id="summary" class="card">
+<div class="metric"><span>诊断来源</span><b id="mode"></b><small id="model"></small></div>
+<div class="metric"><span>规划轮次</span><b id="rounds"></b><small id="usage"></small></div>
+<div class="metric"><span>证据数量</span><b id="count"></b><small id="tools"></small></div>
+<div class="metric"><span>策略入围</span><b id="hits"></b><small>每组至少 2 次净增 ≥ 5%</small></div>
+</section>
+<div class="grid">
+<section class="card"><div class="lefthead"><div class="line"><h2>诊断流程</h2><span class="tag" id="phase" role="status"></span></div><details><summary>查看诊断任务</summary><p id="goal"></p></details></div><div id="trace"></div></section>
+<div class="right">
+<section class="card pad"><div class="line"><h2>相对 default 的吞吐变化</h2><div class="seg"><button id="net" aria-pressed="true">估算净收益</button><button id="raw" aria-pressed="false">原始增幅</button></div></div>
+<div class="legend"><span><i style="background:#416df7"></i>scx_rusty</span><span><i style="background:#13a894"></i>scx_lavd</span></div>
+<div id="plot"></div><div class="note" id="method"></div></section>
+<section class="card pad" id="pastPlan">
+<div class="line"><h2>DeepSeek 策略提案</h2><span class="tag">RC3.3 独立实测回放</span></div>
+<div class="banner" id="pastSummary"></div>
+<details><summary>查看只读提案与请求统计</summary><pre id="pastRecord"></pre></details>
+</section>
+<section class="card pad" id="policy" hidden>
+<div class="line"><h2>策略规划与授权</h2><span class="tag">仅隔离执行</span></div>
+<p class="sub">双进程 CPU · 15 秒收益估算 · 最多一次往返</p>
+<div class="line" style="margin-top:14px">
+<label>证据来源<select id="scenario"><option value="screen">18 轮初筛中的 cpu2</option><option value="sandbox">合成正收益演练</option></select></label>
+<label>规划器<select id="planner"><option value="mock">本地规则</option><option value="deepseek">DeepSeek Flash</option></select></label>
+<button class="primary" id="propose">生成提案</button>
+</div>
+<p class="sub" id="policyHint"></p>
+<div id="proposal" aria-live="polite"></div>
+<button id="approve" hidden>批准本次模拟往返</button>
+<details id="proof" hidden><summary>提案、校验与执行回执</summary><pre id="proofData"></pre></details>
+</section>
+<section class="card pad"><div class="line"><h2>诊断结论</h2><span id="audit" class="tag"></span></div>
+<div id="banner" class="banner"></div><div id="answer"></div><p id="caveat" class="note"></p></section>
+</div></div>
+<footer id="foot"></footer></div></main>
+<dialog id="detail"><div class="line"><h2 id="label"></h2><button class="link" onclick="this.closest('dialog').close()">关闭 ×</button></div><p id="description"></p><pre id="payload"></pre></dialog>
+<dialog id="create"><form id="form"><div class="line"><h2>新建 CPU 诊断</h2><button type="button" class="link" onclick="this.closest('dialog').close()">取消</button></div>
+<label>诊断方式<select id="provider"><option value="mock">离线演练 · Mock</option><option value="deepseek">DeepSeek Flash · 真实请求</option></select></label>
+<label>诊断目标<textarea id="question" maxlength="2000" rows="5" required>请诊断 18 轮 CPU 初筛。比较四组收益、CPU 时间与等待、进程公平性和切换成本，指出异常轮号，引用各项证据并建议下一项实验。</textarea></label>
+<p id="notice"></p><button class="primary" id="start">开始诊断</button></form></dialog>
+<script>
+const config=__SESSION__;
+const $=id=>document.getElementById(id);
+const put=(id,value)=>$(id).textContent=value;
+const node=(tag,text,cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+const labels={compare_cpu:'复算配对收益',cpu_service:'分析 CPU 时间与等待',worker_fairness:'核查进程公平性',load_costs:'核算切换成本',trial_metrics:'查看单轮指标'};
+let run, net=true, timer, busy=false;
+function inspect(e){
+  put('label',(e.result?.id||'')+' '+(labels[e.tool]||e.tool||'复核反馈'));
+  put('description',e.tool?e.tool+'  '+JSON.stringify(e.args||{})+'　'+(e.elapsed_ms??'—')+' ms':'模型收到的复核提示');
+  put('payload',e.feedback||JSON.stringify(e.result?.data||e,null,2));
+  $('detail').showModal();$('payload').scrollTop=0;
+}
+function chart(rows){
+  const area=$('plot');area.replaceChildren();
+  const sets=rows.find(e=>e.tool==='compare_cpu')?.result.data.comparisons;
+  put('hits',sets?Object.values(sets).filter(x=>x.verdict!=='failed').length+' / 4':'—');
+  if(!sets){put('plot','等待 compare_cpu 返回配对结果');put('method','');return}
+  for(const n of [2,4]){
+    const group=node('div','','group'),name=node('strong',n+' 进程'),bars=node('div','','bars'),values=node('div','','values');
+    name.append(node('small','cpu'+n));
+    for(const policy of ['scx_rusty','scx_lavd']){
+      const row=sets['cpu'+n+'/'+policy],series=net?row.net_pct:row.raw_pct;
+      const v=net?row.median_net_pct:[...series].sort((a,b)=>a-b)[1];
+      const bar=node('div','','bar');
+      bar.style.background=policy==='scx_rusty'?'#416df7':'#13a894';
+      bar.style.width=Math.abs(v)/15*100+"%";bar.style.marginLeft=(80+Math.min(0,v)/15*100)+"%";
+      bar.title=policy+' · 三个区组 '+series.join('% / ')+'%';
+      bars.append(bar);values.append(node('div',(v>0?'+':'')+v.toFixed(2)+'%'));
+    }
+    group.append(name,bars,values);area.append(group);
+  }
+  const axis=node('div','','axis'),ticks=node('div','');
+  for(const v of [-12,-9,-6,-3,0,3])ticks.append(node('span',v+'%'));
+  axis.append(node('span',''),ticks);area.append(axis);
+  put('method','每组 3 次配对的中位数 · '+(net?'预设加载成本 rusty 323 ms、LAVD 754 ms，未扣恢复时间。':'直接比较 15 秒实测吞吐，未扣加载或恢复时间。'));
+}
+function render(){
+  $('pastPlan').hidden=!run.history||!run.answer||!!activePlan;
+  const events=run.events,rows=events.filter(e=>e.event==='tool'),done=!!run.answer;
+  const rounds=events.filter(e=>e.event==='model').length;
+  put('mode',run.source);put('goal',run.goal);put('model',run.model);
+  put('rounds',rounds);put('count',rows.length);put('tools',new Set(rows.map(e=>e.tool)).size+' 种只读工具');
+  const tokens=run.transport?.reduce((n,r)=>n+(r.usage?.total_tokens||0),0);
+  put('usage',tokens?tokens.toLocaleString()+' tokens':run.mock?'无模型请求':'最多 8 轮');
+  put('phase',run.error?'已停止':done?'已完成':timer?'回放中':'诊断中');
+  $('phase').className='tag '+(run.error?'warn':done?'ok':'');
+  $('trace').replaceChildren();
+  for(const e of events){
+    if(e.event==='model')continue;
+    const step=node('button','','step'),body=node('span','');
+    let title=labels[e.tool]||e.tool,meta=e.tool,mark=e.result?.id||'';
+    if(e.event==='plan'){title='制定取证计划';meta='首项 · '+e.args.first}
+    if(e.event==='retry'){title='要求模型修订';meta=e.reason;mark='复核'}
+    if(e.event==='rejected'){title='拒绝工具请求';meta=e.tool;mark='拒绝'}
+    if(e.args?.profile)title+=' · '+e.args.profile;
+    body.append(node('span',title),node('small',meta));
+    step.append(node('span',String($('trace').childElementCount+1).padStart(2,'0'),'num'),body,node('span',mark,mark?'tag':''));
+    step.onclick=()=>inspect(e);$('trace').append(step);
+  }
+  chart(rows);
+  put('audit',done?'✓  工具结果已复算':'待复核');
+  $('audit').className=done?'tag ok':'tag';
+  $('banner').hidden=!done;
+  const scores=rows.find(e=>e.tool==='compare_cpu')?.result.data.comparisons;
+  const failed=scores&&Object.values(scores).every(v=>v.hits===0&&v.verdict==='failed');
+  put('banner',failed?'初筛规则建议保留 default。四组均为 0/3 命中，未执行调度切换。':'仅供诊断，未执行调度切换。');
+  const answer=$('answer');answer.replaceChildren();
+  if(done){
+    for(const part of run.answer.split(/(\[E\d+\]|\*\*[^*]+\*\*)/g)){
+      const e=rows.find(r=>part==='['+r.result.id+']');
+      if(e){const link=node('button',e.result.id,'ref');link.onclick=()=>inspect(e);answer.append(link)}
+      else if(part.startsWith('**'))answer.append(node('strong',part.slice(2,-2)));
+      else answer.append(part);
+    }
+  } else put('answer',run.error||'正在读取诊断事件，完成证据复核后显示回答。');
+  put('caveat',run.history?'RC3.1 真实会话修订稿 · 回放按事件顺序加速展示。cpu2 的 LAVD 中位吞吐未提高，首个区组实际提高了 1.74%。':'复核覆盖工具结果与引用，模型的因果解释仍需人工判断。');
+  put('foot','EulerScope　/　校时后固定策略实验 · 不读取当前内核状态'+(run.folder?'　/　runs/console/'+run.folder:''));
+  $('save').disabled=!done;$('new').disabled=busy||planning;
+  $('play').disabled=busy||planning;put('play',timer?'跳至结尾':run.history?'▷　回放过程':'查看历史样例');
+}
+function historyEnd(){
+  clearInterval(timer);timer=null;
+  run={...config.archive,history:true,source:'DeepSeek 回放'};render();
+}
+$('play').onclick=()=>{
+  if(timer)return historyEnd();
+  run={goal:config.archive.goal,model:config.archive.model,events:[],history:true,source:'DeepSeek 回放'};
+  timer=setInterval(()=>{
+    if(run.events.length===config.archive.events.length)return historyEnd();
+    run.events.push(config.archive.events[run.events.length]);render();
+  },480);render();
+};
+for(const id of ['net','raw'])$(id).onclick=()=>{
+  net=id==='net';$('net').setAttribute('aria-pressed',net);$('raw').setAttribute('aria-pressed',!net);render()
+};
+$('save').onclick=()=>{
+  const link=node('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify({...run,strategy:activePlan||(run.history?{plan:config.saved}:null)},null,2)],{type:'application/json'}));
+  link.download='EulerScope-'+(run.history?'history':run.folder)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('new').hidden=!config.token;
+$('new').onclick=()=>{if(timer)historyEnd();$('provider').value='mock';notice();$('create').showModal()};
+function notice(){
+  const real=$('provider').value==='deepseek';
+  $('start').disabled=real&&!config.ready;
+  put('start',real?'确认发送并开始诊断':'开始离线演练');
+  put('notice',!real?'使用真实初筛表格和固定工具顺序演练，不调用模型。':!config.ready?'请在启动控制台的终端配置 DEEPSEEK_API_KEY 后重启。':'问题和按需读取的脱敏性能数据会发给 DeepSeek，可能计费。上限为 8 轮、10 次工具请求、110 秒。请勿输入密钥。');
+}
+$('provider').onchange=notice;
+$('form').onsubmit=async event=>{
+  event.preventDefault();
+  const goal=$('question').value.trim(),provider=$('provider').value,mock=provider==='mock';
+  if(busy||!goal||(!mock&&!config.ready))return;
+  $('create').close();busy=true;
+  run={events:[],goal,mock,source:mock?'离线演练':'DeepSeek 在线',model:mock?'scripted-offline':'deepseek-flash'};
+  render();
+  try{
+    const response=await fetch('/diagnose',{method:'POST',headers:{'Content-Type':'application/json','X-Session':config.token},body:JSON.stringify({goal,provider})});
+    if(!response.ok)throw Error(response.status===409?'另一个诊断正在运行。':'请求未通过，请刷新页面并核对输入。');
+    const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer='';
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      buffer+=value;const lines=buffer.split('\n');buffer=lines.pop();
+      for(const line of lines){
+        const e=JSON.parse(line);
+        if(e.event==='stop'){run.folder=e.folder;throw Error('诊断中止 · '+e.reason+'，请检查本地记录。')}
+        if(e.event==='done')Object.assign(run,e);
+        else run.events.push(e);
+        render();
+      }
+    }
+    if(!run.answer)throw Error('诊断连接已中断。');
+  }catch(err){run.error=err.message}
+  finally{busy=false;render()}
+};
+let activePlan=null, planning=false;
+const panel=$('policy');
+panel.hidden=!config.token;
+const past=config.saved;
+put('pastSummary','CPU 双进程 · '+past.proposal.target+' · 未达到净收益门槛，保持默认调度。实际切换 0 次。');
+put('pastRecord',JSON.stringify(past,null,2));
+function clearPlan(){
+  activePlan=null;
+  if(run)$('pastPlan').hidden=!run.history||!run.answer;
+  $('approve').hidden=$('proof').hidden=true;
+  put('proposal','');
+  const real=$('planner').value==='deepseek';
+  $('propose').disabled=real&&!config.ready;
+  put('policyHint',real?(config.ready?'生成提案会向 DeepSeek 发送所选场景的双进程配对指标，单次请求可能计费。':'需在本机设置 DEEPSEEK_API_KEY 后重启。'):'仅使用所选场景的结构化指标，独立于上方诊断任务。不会修改内核。');
+}
+async function policyAction(approve){
+  if(planning||busy)return;
+  if(!approve)clearPlan();
+  const body=approve?{id:activePlan.plan.id}:{source:$('scenario').value,provider:$('planner').value};
+  if(approve&&!confirm('批准一次合成场景模拟加载与恢复？不会操作真实内核。'))return;
+  planning=true;
+  const controls=['approve','propose','scenario','planner','new','play'];
+  controls.forEach(k=>$(k).disabled=true);
+  put('proposal',approve?'正在核对模拟执行结果…':'正在校验配对数据与候选策略…');
+  try{
+    const response=await fetch(approve?'/approve':'/propose',{method:'POST',headers:{'Content-Type':'application/json','X-Session':config.token},body:JSON.stringify(body)});
+    if(!response.ok)throw Error(response.status===409?'另有任务正在运行。':approve?'提案过期、已处理或执行失败，请检查记录。':'未取得有效提案，请检查模型配置及本机日志。');
+    const data=await response.json();
+    if(approve)activePlan.receipt=data;
+    else activePlan=data;
+    $('pastPlan').hidden=true;
+    const {plan,receipt}=activePlan;
+    const summary=node('div','','banner');
+    const reason={hold:'维持 default，未请求切换',veto:'本地校验否决，未请求切换',pending:'待人工批准 · 60 秒内有效'}[plan.state];
+    summary.append(node('strong',(plan.source==='sandbox'?'合成演练':'真实初筛')+' · '+plan.proposal.target+'　'+(receipt?'模拟回执':reason)));
+    for(const [name,row] of Object.entries(plan.scores)){
+      summary.append(node('div',name+'　中位净收益 '+row.median_net_pct.toFixed(2)+'%　命中 '+row.hits+'/'+row.net_pct.length+(Object.keys(row.violations).length?'　存在违规':'')));
+    }
+    if(receipt){
+      const steps=receipt.events.filter(e=>e.event==='switch_result').map(e=>e.target);
+      summary.append(node('strong','已核验路径　'+['default',...steps].join(' → ')));
+      if(receipt.events.some(e=>e.event==='switch_timeout'))summary.append(node('div','软超时后已按原请求核验。'));
+    }
+    $('proposal').replaceChildren(summary);
+    $('approve').hidden=!!receipt||plan.state!=='pending'||plan.source!=='sandbox';
+    $('proof').hidden=false;put('proofData',JSON.stringify(activePlan,null,2));
+  }catch(err){put('proposal',err.message);$('approve').hidden=true}
+  finally{planning=false;controls.forEach(k=>$(k).disabled=false)}
+}
+$('scenario').onchange=$('planner').onchange=clearPlan;
+$('propose').onclick=()=>policyAction(false);
+$('approve').onclick=()=>policyAction(true);
+clearPlan();
+historyEnd();
+const ipc=config.ipc;
+const reasons={p99:'P99 超限',miss_rate:'超期率超限',background:'后台吞吐不足',hits:'命中不足',cost:'往返超预算'};
+let scene='timer1',seconds=15,decision,revision=null;
+function tabs(){
+  const cpu=location.hash==='#cpu';
+  $('cpuView').hidden=!cpu;$('ipcView').hidden=cpu;
+  $('cpuTab').classList.toggle('primary',cpu);$('ipcTab').classList.toggle('primary',!cpu);
+}
+$('cpuTab').onclick=()=>location.hash='cpu';
+$('ipcTab').onclick=()=>location.hash='ipc';
+window.addEventListener('hashchange',tabs);
+const pct=v=>v.toFixed(2)+'%';
+function renderIPC(){
+  revision=null;decision=ipc.results[scene][seconds];
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===scene));
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.t)===seconds));
+  put('ipcLabel',ipc.digest?'已导入 IPC 验收表 · 只读':'合成演示 · 非实测收益');
+  put('ipcDecision',(decision.allowed==='default'?'保留 default，两个候选均未通过规划检查。':'建议复测 '+decision.allowed+'，当前仍保持 default。')+'　往返预算 '+seconds*100+' ms');
+  $('candidates').replaceChildren();$('ipcRows').replaceChildren();
+  for(const [policy,s] of Object.entries(decision.scores)){
+    const card=node('div','','candidate');
+    const line=node('div','','line');
+    line.append(node('h2',policy),node('span',s.screen_pass?'初筛通过':'未入围','tag '+(s.screen_pass?'ok':'warn')));
+    card.append(line);
+    for(const [label,value,bad] of [
+      ['P99 降幅中位数',pct(s.median_drop_pct)+' · '+s.hits+'/3 命中',s.hits<2],
+      ['最差 P99',(s.worst_p99_us/1000).toFixed(3)+' ms',s.reasons.includes('p99')],
+      ['最高超期率',pct(s.worst_miss_pct),s.reasons.includes('miss_rate')],
+      ['最低后台保留率',pct(s.min_background_pct),s.reasons.includes('background')],
+      ['最大往返耗时',s.max_roundtrip_ms+' ms · '+pct(s.cost_share_pct),s.reasons.includes('cost')]]){
+        const row=node('div','','line');row.append(node('span',label),node('strong',value,bad?'bad':''));card.append(row)
+    }
+    const track=node('div','','costTrack'),bar=node('div','');
+    bar.style.width=Math.min(100,s.cost_share_pct*10)+'%';
+    bar.style.background=s.reasons.includes('cost')?'#c47016':'#159789';track.append(bar);card.append(track);
+    card.append(node('div',s.reasons.length?s.reasons.map(k=>reasons[k]).join(' · '):policy===decision.allowed?'符合条件，优先复测':'符合条件，排序靠后','sub'));
+    $('candidates').append(card);
+    for(const r of s.pairs){
+      const tr=node('tr','');
+      for(const text of [r.block+' / '+policy,r.default_p99_us+' → '+r.p99_us,pct(r.drop_pct),pct(r.miss_pct),pct(r.background_pct),r.load_ms+' + '+r.restore_ms,r.guards.map(k=>reasons[k]).join(' · ')||'通过'])tr.append(node('td',text));
+      $('ipcRows').append(tr)
+    }
+  }
+  $('ipcModel').hidden=!config.token;
+  $('ipcModel').disabled=!config.ready;
+  put('ipcResponse',!config.token?'独立网页 · 本地规划，未联网':config.ready?'复核只发送本场景的汇总指标，可能产生一次模型调用费用。':'本地规则已完成。配置 DEEPSEEK_API_KEY 后重启以启用模型复核。')
+}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{scene=b.dataset.p;renderIPC()});
+for(const t of Object.keys(ipc.results.timer1)){
+  const b=node('button',t+'s');b.dataset.t=t;b.onclick=()=>{seconds=Number(t);renderIPC()};$('times').append(b)
+}
+$('ipcModel').onclick=async()=>{
+  if(!confirm('向 DeepSeek 发送当前场景的脱敏汇总，请求一次只读复核？'))return;
+  const controls=document.querySelectorAll('#profiles button,#times button,#ipcModel');
+  controls.forEach(b=>b.disabled=true);put('ipcResponse','正在复核…');revision=null;
+  try{
+    const res=await fetch('/propose',{method:'POST',headers:{'Content-Type':'application/json','X-Session':config.token},body:JSON.stringify({profile:scene,horizon:seconds,provider:'deepseek'})});
+    if(!res.ok)throw Error();
+    revision=(await res.json()).plan;
+    put('ipcResponse','DeepSeek 提案 '+revision.proposal.target+' · '+(revision.state==='veto'?'本地否决':revision.state==='hold'?'保持默认':'建议复测')+' · 最终建议 '+revision.recommendation+' · 未执行切换')
+  }catch{put('ipcResponse','模型复核失败或服务忙。未执行任何调度操作。')}
+  finally{controls.forEach(b=>b.disabled=false)}
+};
+$('exportIPC').onclick=()=>{
+  const a=node('a','');a.download='IPC-'+scene+'-'+seconds+'s.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({source:ipc.digest?'ipc_review':'ipc_demo',manifest_sha256:ipc.digest,decision,revision,execution_enabled:false},null,2)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+tabs();renderIPC();
+</script>
+</html>

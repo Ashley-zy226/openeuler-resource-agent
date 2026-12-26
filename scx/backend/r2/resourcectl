@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""Three fixed schedulers, v1.1 candidate. Run one controller at a time."""
+import argparse, hashlib, json, os, signal, subprocess, sys, time, uuid
+from pathlib import Path
+from contextlib import suppress
+from request_snapshot import RequestSnapshot, SwitchBusy, write_json_atomic
+
+RUNTIME_PATH = Path("/run/resourcectl")
+SCX = Path("/sys/kernel/sched_ext")
+BUILDS = {
+    "scx_rusty": ("/root/scx/target/release/scx_rusty",
+                  "rusty_1.1.4_x86_64_unknown_linux_gnu",
+                  "45012957703c8fcbbffc89434e1db23c5a3420d6660f2718ead4b3e6895ca40d"),
+    "scx_lavd": ("/root/pilot.0koPyPhg/lavd18/target/release/scx_lavd",
+                 "lavd_1.0.19_x86_64_unknown_linux_gnu",
+                 "6a47f79560eae46c2aec1466f2b1debf57de4f0f80e692cdf7a7d2287fdef97e"),
+}
+ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError)
+
+class SwitchError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def print_json(data):
+    print(json.dumps(data, ensure_ascii=False, allow_nan=False), flush=True)
+
+
+def log_err(message):
+    print(f"[resourcectl] {message}", file=sys.stderr, flush=True)
+
+
+def request_snapshot():
+    return RequestSnapshot(RUNTIME_PATH / "state.json")
+
+
+def process_start_ticks(pid):
+    try:
+        # The process name is parenthesized and can contain spaces.
+        fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+    return int(fields[19]) if fields[0] not in {"Z", "X"} else None
+
+
+
+def kernel(name):
+    return (SCX / name).read_text().strip()
+
+
+def identity(pid, policy):
+    path = Path(f"/proc/{pid}/exe")
+    ticks = process_start_ticks(pid)
+    if ticks is None or not path.samefile(BUILDS[policy][0]):
+        raise ValueError("Unconfirmed process")
+    stat = path.stat()
+    return dict(pid=pid, start_ticks=ticks, exe=os.readlink(path), policy=policy,
+                dev=stat.st_dev, inode=stat.st_ino, seq=kernel("enable_seq"),
+                boot=Path("/proc/sys/kernel/random/boot_id").read_text().strip())
+
+
+def record():
+    try:
+        return json.loads((RUNTIME_PATH / "candidate.json").read_text())
+    except FileNotFoundError:
+        return None
+
+
+def current_status():
+    state = kernel("state")
+    entry = record()
+    if state == "disabled":
+        if entry and process_start_ticks(entry["pid"]) == entry["start_ticks"]:
+            return state, None, None
+        return state, "default", None
+    if state != "enabled" or not entry:
+        return state, None, None
+    policy = entry["policy"]
+    pid = entry["pid"]
+    if policy not in BUILDS or type(pid) is not int or pid <= 1:
+        return state, None, None
+    if kernel("root/ops") != BUILDS[policy][1]:
+        return state, None, None
+    try:
+        if entry == identity(pid, policy) and kernel("state") == "enabled":
+            return state, policy, pid
+    except ERRORS:
+        pass
+    return state, None, None
+
+
+def sample_active_policy():
+    try:
+        return current_status()[1]
+    except ERRORS:
+        return None
+
+
+def cmd_sched_status(args):
+    snapshot = dict(in_flight_request_id=None, last_switch_result=None)
+    state = policy = pid = None
+    code = "STATUS_READ_FAILED"
+    try:
+        snap = request_snapshot()
+        for _ in range(3):
+            snapshot = snap._read()
+            state, policy, pid = current_status()
+            if snapshot == snap._read():
+                code = None if policy else "VERIFY_FAILED"
+                break
+        else:
+            code = "BUSY"
+            policy = pid = None
+    except ERRORS as exc:
+        log_err(exc)
+    print_json(dict(schema_version="1.1", ts_ms=time.time_ns()//1000000,
+                    ok=code is None, sched_ext_state=state, active_policy=policy,
+                    managed_by_agent=pid is not None, pid=pid, error_code=code,
+                    in_flight_request_id=snapshot["in_flight_request_id"],
+                    last_switch_result=snapshot["last_switch_result"]))
+    sys.exit(int(code is not None))
+
+
+def wait_until(check, timeout):
+    deadline = time.monotonic() + timeout
+    while not check():
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+
+def load_scheduler(target):
+    path, ops, digest = BUILDS[target]
+    if hashlib.sha256(Path(path).read_bytes()).hexdigest() != digest:
+        raise SwitchError("LOAD_FAILED", "Unexpected scheduler digest")
+    seq = int(kernel("enable_seq"))
+    with (RUNTIME_PATH / "candidate.stderr").open("ab") as log:
+        child = subprocess.Popen([path], start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=log)
+    try:
+        def attached():
+            if child.poll() is not None:
+                raise SwitchError("LOAD_FAILED", f"Child exited {child.returncode}")
+            if kernel("state") != "enabled":
+                return False
+            return kernel("root/ops") == ops and int(kernel("enable_seq")) == seq + 1
+
+        if not wait_until(attached, 5):
+            raise SwitchError("VERIFY_FAILED", "Attachment not confirmed")
+        entry = identity(child.pid, target)
+        if int(entry["seq"]) != seq + 1:
+            raise SwitchError("VERIFY_FAILED", "Kernel generation changed")
+        write_json_atomic(RUNTIME_PATH / "candidate.json", entry)
+        if current_status() != ("enabled", target, child.pid):
+            raise SwitchError("VERIFY_FAILED", "Ownership changed")
+    except BaseException:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait(timeout=2)
+        (RUNTIME_PATH / "candidate.json").unlink(missing_ok=True)
+        raise
+
+
+def unload_scheduler(policy, pid):
+    handle = os.pidfd_open(pid)
+    try:
+        if current_status() != ("enabled", policy, pid):
+            raise SwitchError("VERIFY_FAILED", "Lost ownership")
+        signal.pidfd_send_signal(handle, signal.SIGINT if policy == "scx_lavd" else signal.SIGTERM)
+        if not wait_until(lambda: process_start_ticks(pid) is None and kernel("state") == "disabled", 5):
+            raise SwitchError("VERIFY_FAILED", "Stop not confirmed")
+        (RUNTIME_PATH / "candidate.json").unlink(missing_ok=True)
+    finally:
+        os.close(handle)
+
+
+def response(args, started, previous, actual, error=None, recovery="not_needed"):
+    return {
+        "schema_version": "1.1", "request_id": args.request_id,
+        "ok": error is None, "previous_policy": previous, "active_policy": actual,
+        "elapsed_ms": (time.monotonic_ns() - started) // 1_000_000,
+        "error_code": error, "recovery": recovery,
+    }
+
+
+def switch(args):
+    start = time.monotonic_ns()
+    snap = request_snapshot()
+    seen = RUNTIME_PATH / "candidate-ids"
+    marker = seen / hashlib.sha256(args.request_id.encode()).hexdigest()
+
+    admitted = None
+
+    def prepare():
+        # RequestSnapshot holds state.lock here, before any snapshot write.
+        nonlocal admitted
+        shared = snap._read()
+        if shared["in_flight_request_id"] is not None:
+            raise SwitchBusy()
+        if marker.exists() or (shared["last_switch_result"] or {}).get("request_id") == args.request_id:
+            raise SwitchBusy()
+        admitted = current_status()
+        _, prev, _ = admitted
+        if args.target not in BUILDS and args.target != "default":
+            raise SwitchError("INVALID_TARGET", "Unknown scheduler")
+        if prev is None:
+            raise SwitchError("VERIFY_FAILED", "Unconfirmed ownership or state")
+        if prev != "default" and args.target not in ("default", prev):
+            raise SwitchError("BUSY", "Restore default before changing scx scheduler")
+
+    def apply():
+        _, prev, pid = admitted
+        attempted = False
+        try:
+            seen.mkdir(mode=0o700, exist_ok=True)
+            marker.touch(exist_ok=False)
+            # External changes can still occur between admission and execution.
+            observed = current_status()
+            if observed != admitted:
+                return response(args, start, prev, observed[1], "VERIFY_FAILED")
+            if prev == args.target:
+                return response(args, start, prev, prev)
+            attempted = True
+            if args.target == "default":
+                unload_scheduler(prev, pid)
+            else:
+                load_scheduler(args.target)
+            actual = current_status()[1]
+            if actual != args.target:
+                raise SwitchError("SCX_EXITED" if actual == "default" else "VERIFY_FAILED", actual)
+            return response(args, start, prev, actual)
+        except (*ERRORS, SwitchError, KeyboardInterrupt) as exc:
+            log_err(exc)
+            code = "STATUS_READ_FAILED" if not attempted else (
+                "LOAD_FAILED" if prev == "default" else "VERIFY_FAILED")
+            if attempted:
+                wait_until(lambda: sample_active_policy() == "default", 2)
+            actual = sample_active_policy()
+            recovery = "not_needed" if not attempted else (
+                "restored_default" if actual == "default" else "recovery_failed")
+            return response(args, start, prev, actual, getattr(exc, "code", code), recovery)
+
+    try:
+        return snap.execute(args.request_id, apply, prepare=prepare)
+    except SwitchError as exc:
+        log_err(exc)
+        return response(args, start, admitted[1], admitted[1], exc.code)
+    except (*ERRORS, SwitchBusy) as exc:
+        log_err(exc)
+        return response(args, start, None, sample_active_policy(),
+                        "BUSY" if isinstance(exc, SwitchBusy) else "STATUS_READ_FAILED")
+
+
+def cmd_sched_switch(args):
+    result = switch(args)
+    print_json(result)
+    sys.exit(int(not result["ok"]))
+
+
+def get_cpu_times():
+    """读取 /proc/stat 获取 CPU 时间片"""
+    with open('/proc/stat', 'r') as f:
+        line = f.readline()
+    parts = line.split()
+    total_time = sum(int(x) for x in parts[1:9])
+    idle_time = int(parts[4]) + int(parts[5]) # idle + iowait
+    return total_time, idle_time
+
+def get_ctxt():
+    """读取上下文切换总数"""
+    try:
+        with open('/proc/stat', 'r') as f:
+            for line in f:
+                if line.startswith('ctxt'):
+                    return int(line.split()[1])
+    except Exception as e:
+        log_err(f"Read ctxt failed: {e}")
+    return 0
+
+def get_procs_running():
+    """读取当前正在运行的进程数 (近似 runq 长度)"""
+    try:
+        with open('/proc/stat', 'r') as f:
+            for line in f:
+                if line.startswith('procs_running'):
+                    return int(line.split()[1])
+    except Exception as e:
+        log_err(f"Read procs_running failed: {e}")
+    return 0
+
+def cmd_sample(args):
+    interval = args.interval_ms / 1000.0
+    stream = uuid.uuid4().hex
+    last = 0
+
+    try:
+        while True:
+            initial = sample_active_policy()
+            prev_total, prev_idle = get_cpu_times()
+            prev_ctxt = get_ctxt()
+
+            time.sleep(interval)
+
+            curr_total, curr_idle = get_cpu_times()
+            curr_ctxt = get_ctxt()
+
+            total_diff = curr_total - prev_total
+            idle_diff = curr_idle - prev_idle
+            cpu_util = 1.0 - (idle_diff / total_diff) if total_diff > 0 else 0.0
+
+            ctxt_diff = curr_ctxt - prev_ctxt
+            ctxt_per_s = int(ctxt_diff / interval)
+
+            runq_len_avg = float(get_procs_running())
+
+            psi_some = 0.0
+            if os.path.exists('/proc/pressure/cpu'):
+                with open('/proc/pressure/cpu', 'r') as f:
+                    line = f.readline()
+                    for part in line.split():
+                        if part.startswith("avg10="):
+                            psi_some = float(part.split("=")[1])
+                            break
+
+            last = max(last+1, time.time_ns()//1000000)
+            policy = sample_active_policy()
+            resp = {
+                "schema_version": "1.1",
+                "sample_id": f"{stream}:{last}",
+                "ts_ms": last,
+                "window_ms": args.interval_ms,
+                "active_policy": policy if policy == initial else None,
+                "workload_features": {
+                    "cpu_util": round(cpu_util, 4),
+                    "iowait_pct": 0.0,
+                    "runq_len_avg": runq_len_avg,
+                    "ctxt_per_s": ctxt_per_s,
+                    "voluntary_ctxt_ratio": None
+                },
+                "perf_feedback": {
+                    "cpu_psi_some_pct": psi_some,
+                    "sched_lat_p99_us": None,
+                    "sched_lat_samples": 0
+                },
+                "cgroup_stats": None
+            }
+            print_json(resp)
+
+    except KeyboardInterrupt:
+        log_err("Sampling stopped by user.")
+        sys.exit(0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="resourcectl v1.1")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    p_sched = subparsers.add_parser("sched")
+    sched_subparsers = p_sched.add_subparsers(dest="subcommand", required=True)
+
+    sched_subparsers.add_parser("status")
+
+    p_switch = sched_subparsers.add_parser("switch")
+    p_switch.add_argument("--request-id", required=True)
+    p_switch.add_argument("--target", required=True)
+
+    p_sample = subparsers.add_parser("sample")
+    p_sample.add_argument("--interval-ms", type=int, default=1000)
+
+    args = parser.parse_args()
+
+    if args.command == "sched":
+        if args.subcommand == "status":
+            cmd_sched_status(args)
+        elif args.subcommand == "switch":
+            cmd_sched_switch(args)
+    elif args.command == "sample":
+        cmd_sample(args)
+
+
+if __name__ == "__main__":
+    main()
+
+
