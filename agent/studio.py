@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .copilot import session
 from .monitor import history, page
@@ -68,7 +68,8 @@ def server(port):
             except (OSError, RuntimeError):
                 self.send(503, b"{}")
 
-    return HTTPServer(("127.0.0.1", port), Handler)
+    # An idle browser preconnection must not block the next page or plan request.
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
 def serve(port):

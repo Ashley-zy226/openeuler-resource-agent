@@ -30,14 +30,16 @@ def intent(goal, limit=None):
     if not 1 <= len(goal.strip()) <= 500:
         raise ValueError("目标需为 1 至 500 字")
     goal = goal.replace("％", "%")
+    # Only an explicit background budget may change the admission threshold.
+    # Ambiguous percentages (e.g. a foreground P99 goal) must not relax it.
     specified = re.findall(
-        r"(?:损失|下降|降幅|损耗)\s*(?:不超过|上限|≤|<=|最多|至多)?\s*(\d+(?:\.\d+)?)\s*%",
+        r"后台(?:吞吐量?)?\s*(?:损失|下降|降幅|损耗)\s*(?:不超过|上限|≤|<=|最多|至多)?\s*(\d+(?:\.\d+)?)\s*%",
         goal,
     )
     if goal.count("%") != len(specified):
         raise ValueError("请使用『后台吞吐损失不超过 5%』或 --max-loss 指定约束")
     limits = [float(x) for x in specified] + ([] if limit is None else [limit])
-    if not all(0 <= x <= 100 for x in limits):
+    if not all(type(x) in (int, float) and 0 <= x <= 100 for x in limits):
         raise ValueError("损失上限应在 0 到 100 之间")
     scene = (
         "rpc6"

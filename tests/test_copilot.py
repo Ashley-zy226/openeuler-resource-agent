@@ -1,6 +1,7 @@
 import asyncio
 import http.client
 import json
+import socket
 import threading
 import unittest
 from unittest.mock import patch
@@ -110,7 +111,7 @@ class CopilotTests(unittest.TestCase):
 
                 def post(source, **extra):
                     conn = http.client.HTTPConnection(
-                        "127.0.0.1", app.server_port, timeout=5
+                        "127.0.0.1", app.server_port, timeout=3
                     )
                     body = dict(dataset="block", block=1, goal="前台延迟", **extra)
                     try:
@@ -128,7 +129,11 @@ class CopilotTests(unittest.TestCase):
                 self.assertEqual(post("https://invalid.example")[0], 403)
                 self.assertEqual(post(origin, online=True)[0], 400)
                 self.assertEqual(post(origin, apply=True)[0], 400)
-                self.assertEqual(post(origin)[1]["source"], "local")
+                # Browsers can open an idle connection before issuing a request.
+                with socket.create_connection(
+                    ("127.0.0.1", app.server_port), timeout=2
+                ):
+                    self.assertEqual(post(origin)[1]["source"], "local")
             finally:
                 app.shutdown()
                 t.join()

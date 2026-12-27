@@ -197,7 +197,9 @@ def experiment():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="逐组离线消融，默认只读复核")
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False, description="逐组离线消融，默认只读复核"
+    )
     parser.add_argument(
         "--export", action="store_true", help="生成 results/ablation.json"
     )

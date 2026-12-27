@@ -57,7 +57,7 @@ python3 -EsB -m agent.recordings
 # 复算三批数据、两档预算和 11 种选择方案
 python3 -EsB -m agent ablation
 
-# 检查文件清单、171,000 条任务记录、178 项测试及 900 个历史窗口
+# 检查文件清单、171,000 条任务记录、192 项测试及 900 个历史窗口
 python3 -EsB verify.py
 ```
 

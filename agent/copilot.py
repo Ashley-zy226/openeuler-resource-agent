@@ -107,6 +107,21 @@ def coverage(cited, answer):
         )
 
 
+def matches_metrics(text, expected):
+    """Require each headline percentage next to its own label, including its sign."""
+    labels = (
+        r"(?:P99(?:配对)?降幅中位数|P99中位降幅|V4中位降幅)",
+        r"最差后台(?:吞吐量?)?损失",
+        r"(?:目标)?预算",
+    )
+    number = r"(?:为|是|约为|约|[:：=])?([-+]?\d+(?:\.\d+)?)%"
+    for label, value in zip(labels, expected, strict=True):
+        matches = re.findall(label + number, text)
+        if not matches or any(float(x) != float(value[:-1]) for x in matches):
+            return False
+    return True
+
+
 def check_summary(cited, answer):
     """Check a bounded set of numeric claims, not arbitrary natural language."""
     missing = coverage(cited, answer)
@@ -126,24 +141,22 @@ def check_summary(cited, answer):
         for key in ("scx_rusty", "scx_lavd")
     ]
     action = "建议模拟" if gate["action"] == "simulate" else "保持原策略"
-    compact = re.sub(r"[ *]", "", answer.replace("％", "%"))
+    compact = re.sub(r"[ *]", "", answer.replace("％", "%").replace("−", "-"))
     block = data["replay_v4"]["block"]
     pair = next(p for p in v4["pairs"] if p["block"] == block)
     allowed = set(values) | {f"{pair[k]:.2f}%" for k in ("p99_drop", "loss")}
-    compact = re.sub(r"(scx_(?:rusty|lavd))[^0-9%]{0,20}(?=[0-9])", r"\1", compact)
-    numeric = answer.replace("％", "%").replace("−", "-").replace(" %", "%")
-    observed = {float(x) for x in re.findall(r"([-+]?\d+(?:\.\d+)?)%", numeric)}
+    observed = {float(x) for x in re.findall(r"([-+]?\d+(?:\.\d+)?)%", compact)}
     valid = {float(x[:-1]) for x in allowed} | {15.0}
-    required = {float(x[:-1]) for x in values}
     if (
-        not required <= observed <= valid
+        not matches_metrics(compact, values)
+        or not observed <= valid
         or not all(x.replace(" ", "") in compact for x in labels)
         or not compact.lstrip("「【#\n").startswith(action)
         or "净增" in compact
         or "网络净" in compact
     ):
         return (
-            f"请重写简短结论，以「{action}」开头，分别列出 V4 中位降幅、最差后台损失、"
+            f"请重写简短结论，以「{action}」开头，分别列出 P99 配对降幅中位数、最差后台吞吐损失、"
             + "预算 "
             + "、".join(values)
             + "。实测加载中位数请原样写 "
@@ -158,8 +171,10 @@ async def session(
 ):
     request = intent(goal, limit)
     check_inputs()
-    if dataset not in ("block", "integration") or not 1 <= block <= (
-        8 if dataset == "block" else 4
+    if (
+        type(block) is not int
+        or dataset not in ("block", "integration")
+        or not 1 <= block <= (8 if dataset == "block" else 4)
     ):
         raise ValueError("无效历史区组")
     tools, decision = toolbox(request, dataset, block)

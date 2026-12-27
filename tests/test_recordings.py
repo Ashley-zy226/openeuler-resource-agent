@@ -37,3 +37,40 @@ class Recordings(unittest.TestCase):
                 r[key][1]["args"]["first"] = "paired_rpc"
             with self.subTest(field=key), self.assertRaises(ValueError):
                 asyncio.run(verify_record(r, 5))
+
+    def test_missing_or_duplicate_retry(self):
+        for copies in (0, 2):
+            record = deepcopy(self.archive["DeepSeek · 5%"])
+            record["trace"] = [
+                step
+                for step in record["trace"]
+                for _ in range(copies if step["event"] == "retry" else 1)
+            ]
+            with (
+                self.subTest(copies=copies),
+                self.assertRaisesRegex(ValueError, "重答"),
+            ):
+                asyncio.run(verify_record(record, 5))
+
+    def test_unknown_objective_in_both_copies(self):
+        record = deepcopy(self.archive["DeepSeek · 5%"])
+        record["trace"][1]["args"]["objective"] = "invalid"
+        record["plans"][0]["objective"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "计划"):
+            asyncio.run(verify_record(record, 5))
+
+    def test_metric_values_must_match_labels_and_signs(self):
+        original = self.archive["DeepSeek · 5%"]["answer"]
+        swapped = (
+            original.replace("27.06%", "TEMP")
+            .replace("1.94%", "27.06%")
+            .replace("TEMP", "1.94%")
+        )
+        for answer in (swapped, original.replace("185.5 ms", "−185.5 ms")):
+            record = deepcopy(self.archive["DeepSeek · 5%"])
+            record["answer"] = answer
+            with (
+                self.subTest(answer=answer),
+                self.assertRaisesRegex(ValueError, "关键数字"),
+            ):
+                asyncio.run(verify_record(record, 5))

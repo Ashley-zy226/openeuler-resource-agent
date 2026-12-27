@@ -1,12 +1,13 @@
 """Offline submission check. Runs no live scheduler or remote inference."""
+
 import csv
 import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,33 +25,67 @@ def verify_trials(version, total):
         for n, (line, row) in enumerate(zip(stream, table, strict=True), 1):
             trial = json.loads(line)
             tag = f"v{version} trial {n}"
-            check(int(row["trial"]) == trial["trial"] == n and
-                  int(row["block"]) == trial["block"] and row["mode"] == trial["mode"], tag)
+            check(
+                int(row["trial"]) == trial["trial"] == n
+                and int(row["block"]) == trial["block"]
+                and row["mode"] == trial["mode"],
+                tag,
+            )
             tasks, counts = trial["tasks"], trial["counts"]
             check(len(tasks) == 3000 and len(counts) == 8, tag)
-            check(all(i * 5_000_000 == due <= begin <= end
-                      for i, (due, begin, end) in enumerate(tasks)), tag)
-            check(all(type(x) is int and x >= 0 for worker in counts for x in worker), tag)
+            check(
+                all(
+                    i * 5_000_000 == due <= begin <= end
+                    for i, (due, begin, end) in enumerate(tasks)
+                ),
+                tag,
+            )
+            check(
+                all(type(x) is int and x >= 0 for worker in counts for x in worker), tag
+            )
             delays = [end - due for due, _, end in tasks]
 
             def compare(prefix, samples, rate):
-                p99 = sorted(samples)[math.ceil(.99 * len(samples)) - 1] / 1e6
-                check(math.isclose(float(row[prefix + "p99_ms"]), p99, abs_tol=1e-6), tag + " P99")
-                check(int(row[prefix + "misses"]) == sum(x > 5_000_000 for x in samples), tag + " misses")
+                p99 = sorted(samples)[math.ceil(0.99 * len(samples)) - 1] / 1e6
+                check(
+                    math.isclose(float(row[prefix + "p99_ms"]), p99, abs_tol=1e-6),
+                    tag + " P99",
+                )
+                check(
+                    int(row[prefix + "misses"]) == sum(x > 5_000_000 for x in samples),
+                    tag + " misses",
+                )
                 field = prefix + "bg_mib_s" if prefix else "mib_s"
-                check(math.isclose(float(row[field]), rate, abs_tol=1e-6), tag + " throughput")
+                check(
+                    math.isclose(float(row[field]), rate, abs_tol=1e-6),
+                    tag + " throughput",
+                )
 
             if version == 302:
                 start, length = trial["overload"]
-                check(0 <= start < start + length <= 3000 and int(row["requests"]) == length, tag)
-                compare("", delays[start:start+length], sum(map(sum, counts)) * 200 / (16 * length))
+                check(
+                    0 <= start < start + length <= 3000
+                    and int(row["requests"]) == length,
+                    tag,
+                )
+                compare(
+                    "",
+                    delays[start : start + length],
+                    sum(map(sum, counts)) * 200 / (16 * length),
+                )
             else:
                 check(all(len(c) == 15 for c in counts), tag)
                 high = {3, 4, 5, 9, 10, 11}
                 full = set(range(15))
-                for name, seconds in (("all", full), ("high", high), ("low", full - high)):
+                for name, seconds in (
+                    ("all", full),
+                    ("high", high),
+                    ("low", full - high),
+                ):
                     samples = [x for i, x in enumerate(delays) if i // 200 in seconds]
-                    rate = sum(c[i] for c in counts for i in seconds) / (16 * len(seconds))
+                    rate = sum(c[i] for c in counts for i in seconds) / (
+                        16 * len(seconds)
+                    )
                     compare(name + "_", samples, rate)
     print(f"V{version} checked {total} trials / {3000 * total} requests", flush=True)
 
@@ -71,7 +106,15 @@ if __name__ == "__main__":
     run(".", "-m", "agent", "ablation")
     for folder in (".", "live", "scx"):
         run(folder, "-m", "unittest", "discover", "-s", "tests", "-q")
-    run("scheduler/r2", "-m", "unittest", "-q", "test_mock", "check_rejections", "check_admission")
+    run(
+        "scheduler/r2",
+        "-m",
+        "unittest",
+        "-q",
+        "test_mock",
+        "check_rejections",
+        "check_admission",
+    )
     for dataset in ("block", "integration"):
         run(".", "-m", "agent", "loop", "--dataset", dataset)
     print("PASS: offline checks only. Performance targets are reported separately.")
