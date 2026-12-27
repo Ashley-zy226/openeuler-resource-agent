@@ -2,11 +2,19 @@
 
 **V5.2.0**　·　**project3328599**　·　openEuler 24.03-LTS-SP3　·　Linux 6.12　·　x86_64
 
-[技术报告](docs/report.md)　·　[离线控制台](EulerScope.html)　·　[实验数据与复算](docs/data.md)　·　[运行手册](docs/usage.md)　·　[赛题说明](docs/任务说明.md)
+[技术报告](docs/report.md)　·　[源码导读](docs/guide.md)　·　[离线控制台](EulerScope.html)　·　[实验数据与复算](docs/data.md)　·　[运行手册](docs/usage.md)　·　[赛题说明](docs/任务说明.md)
 
 **后台持续满载时，前台服务什么时候需要更多 CPU，又该何时归还？** EulerScope 在用户态结合应用延迟、eBPF 唤醒等待和后台 CPU 用量，每 200 ms 检查一次压力。控制器可以临时提高前台 cgroup 权重，压力解除后恢复等权。独立的 sched_ext 路径支持切换调度器并核验恢复状态。
 
-**下载仓库并解压，双击根目录的 `EulerScope.html` 即可体验。** 离线回放无需安装依赖、配置 API Key 或取得 root 权限。
+**首次查看请下载并完整解压仓库，双击根目录的 `EulerScope.html`。** GitLab 文件页可能只显示 HTML 源码。离线回放无需 Python、API Key 或 root 权限。
+
+**想直接核对结果？** 在包含 `verify.py` 的目录使用 Python 3.11 运行下方命令。仅用标准库，离线复算两份规划、第 2 组的四次调权和六核对照。对应的函数、输入与判据见[源码导读](docs/guide.md)。
+
+```sh
+python3 -EsB verify.py --quick
+```
+
+预期看到 5% 预算下的 `simulate`、1% 预算下的 `hold`，第 17、33、47、63 窗的权重变化，以及六核 LAVD 的 `1/5` 达标。快速核验不包含完整测试或真机操作。
 
 [![EulerScope 控制台回放。第 2 组的两段蓝色区域显示前台权重由 100 提至 1000，随后恢复。](docs/figures/console-replay.png)](EulerScope.html)
 
@@ -48,7 +56,7 @@ V3 和 V4 的基线不同，降幅分开报告。V4.1 两轮中止，未计入�
 
 ## 本地运行与核验
 
-在项目根目录使用 Python 3.11。以下命令只用标准库，均可断网运行。完整测试建议使用 Linux 或 macOS，并允许本机回环连接。
+在解压目录打开终端，确认 `python3 --version` 为 Python 3.11。若有多个版本，可将命令中的 `python3` 换成 `python3.11`。以下命令只用标准库，均可断网运行。完整测试建议使用 Linux 或 macOS，并允许本机回环连接。
 
 ```sh
 # 复算两份 DeepSeek 会话中的工具返回、证据引用和准入结果
@@ -57,13 +65,13 @@ python3 -EsB -m agent.recordings
 # 复算三批数据、两档预算和 11 种选择方案
 python3 -EsB -m agent ablation
 
-# 检查文件清单、171,000 条任务记录、192 项测试及 900 个历史窗口
+# 检查文件清单、171,000 条任务记录、199 项测试及 900 个历史窗口
 python3 -EsB verify.py
 ```
 
 `throughput_pass False` 表示低压吞吐目标未达到。最后的 `PASS` 表示数据、计算与程序验证通过。
 
-**输入自己的目标。** 运行 `python3 -EsB -m agent studio` 后打开 [本机控制台](http://127.0.0.1:8765/)，保持终端打开，按 Ctrl+C 停止。macOS 也可双击 [启动控制台.command](启动控制台.command)。自定义表单只在本地复算。可选的 DeepSeek 在线调用、授权要求和数据范围见[运行手册](docs/usage.md)。
+**输入自己的目标。** 运行 `python3 -EsB -m agent studio` 后打开终端打印的网址。默认地址为 [本机控制台](http://127.0.0.1:8765/)，端口占用时自动换用空闲端口。保持终端打开，按 Ctrl+C 停止。macOS 也可双击 [启动控制台.command](启动控制台.command)。自定义表单只在本地复算。可选的 DeepSeek 在线调用、授权要求和数据范围见[运行手册](docs/usage.md)。
 
 ```sh
 # 保存单次离线规划，输出文件名须未被占用
@@ -73,7 +81,18 @@ python3 -EsB -m agent copilot "优化前台 P99，后台吞吐损失不超过 5%
 (cd scx && python3 -EsB -m eulerscope doctor && python3 -EsB -m eulerscope demo)
 ```
 
-## 从源码追踪一次决策
+`scx` 子工程的 `doctor` 显示 `1.0.0-rc3.4` 和 `"offline": "PASS"`，版本号属于独立 CPU 调度模块。重复导出时请更换两个文件名。遇到 `No module named agent`，请先回到同时含有 `verify.py`、`agent/` 和 `scx/` 的目录。
+
+## 仓库导航
+
+| 想核对的内容 | 目录与入口 |
+|---|---|
+| 同一目标如何得到不同建议 | `agent/` 负责规划和风险判断，`dashboard/` 提供页面模板。[从第 2 组跟踪一次决策](docs/guide.md) |
+| 动态调权和 CPU 调度 | `live/` 保留 Linux 控制器，`scx/` 是独立调度子工程，`scheduler/r2/` 保存后端。[运行环境及执行边界](docs/usage.md) |
+| 数据能否复算 | `data/` 保存窗口输入，`results/` 保存逐请求数据和会话，`docs/` 保存报告、配对表和图。[数据字典](docs/data.md) |
+| 如何防止回归 | `tests/` 覆盖主程序，各子工程另有测试。[提交版入口测试](tests/test_submission.py) · [统一核验脚本](verify.py) |
+
+### 从源码追踪一次决策
 
 | 环节 | 入口 |
 |---|---|

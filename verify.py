@@ -1,5 +1,6 @@
 """Offline submission check. Runs no live scheduler or remote inference."""
 
+import argparse
 import csv
 import gzip
 import hashlib
@@ -18,6 +19,7 @@ def check(ok, label):
 
 
 def verify_trials(version, total):
+    """从计划发布时间起算延迟，排队与唤醒等待都计入 P99。每个后台计数代表 64 KiB。"""
     with (ROOT / f"docs/v{version}.csv").open(encoding="utf-8") as f:
         table = list(csv.DictReader(f))
     check(len(table) == total, version)
@@ -61,6 +63,7 @@ def verify_trials(version, total):
                     tag + " throughput",
                 )
 
+            # 每秒发布 200 个请求，16 个后台工作块为 1 MiB。V3 只计指定过载段。
             if version == 302:
                 start, length = trial["overload"]
                 check(
@@ -75,6 +78,7 @@ def verify_trials(version, total):
                 )
             else:
                 check(all(len(c) == 15 for c in counts), tag)
+                # V4 高压段 [3, 6) 与 [9, 12) 秒按原始请求合并，不能平均窗口 P99。
                 high = {3, 4, 5, 9, 10, 11}
                 full = set(range(15))
                 for name, seconds in (
@@ -94,16 +98,79 @@ def run(folder, *args):
     subprocess.run([sys.executable, "-EsB", *args], cwd=ROOT / folder, check=True)
 
 
-if __name__ == "__main__":
-    check(sys.version_info >= (3, 11), "Python 3.11+ required")
-    for line in (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+def verify_manifest():
+    """核对提交清单。仅读取发布文件，允许本地存在新生成的导出报告。"""
+    files = (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    check(files, "文件清单为空")
+    for line in files:
         digest, name = line.split("  ", 1)
-        check(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name)
+        path = ROOT / name
+        check(path.is_file(), f"缺少 {name}，请完整解压仓库")
+        check(
+            hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+            f"{name} 与提交清单不一致，请在未修改的副本中复核",
+        )
+    print(f"文件校验通过 · {len(files)} 项", flush=True)
+
+
+def walkthrough():
+    """Use the same archived inputs and decision code as the offline dashboard."""
+    from agent.integration import closed_loop
+    from agent.recordings import recordings
+    from agent.risk import compare_rpc, compare_v4
+
+    formal = compare_v4("block")
+    print(
+        f"双核正式批 · V4 对 equal · {formal['wins']}/{formal['n']} 组改善 · "
+        f"高压 P99 配对降幅中位数 {formal['median_drop']:.2f}% · "
+        f"最差后台吞吐损失 {formal['worst_loss']:.2f}%"
+    )
+    for name, record in recordings().items():
+        decision = record["decision"]
+        check(record["execution"] is False and decision["execution"] is False, name)
+        print(
+            f"{name} · {len(record['evidence'])} 项证据 · {decision['action']} · {decision['rationale']}"
+        )
+
+    # 复算全部窗口，触发生成器末尾的中立权重与在途请求检查。
+    windows = list(closed_loop("block", 2))
+    print(f"正式批第 2 组 · {len(windows)} 窗历史模拟 · 仅列权重变化")
+    for row in windows:
+        receipt = row["receipt"]
+        if receipt["changed"]:
+            print(
+                f"  第 {row['window']} 窗  {row['intent']['reason']}  {receipt['old']} → {receipt['actual']}"
+            )
+    rpc = compare_rpc()
+    print(
+        f"独立六核 RPC · LAVD 对 default · {rpc['hits']}/{rpc['n']} 组 P99 降幅达到 15%"
+    )
+    print("PASS · 快速离线核验完成。未调用在线模型，未修改内核。")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="EulerScope 离线核验", allow_abbrev=False
+    )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="复算两份规划、典型调权和六核结果，跳过完整测试",
+    )
+    args = parser.parse_args()
+    check(sys.version_info >= (3, 11), "Python 3.11+ required")
+    verify_manifest()
+    if args.quick:
+        walkthrough()
+        return
+    print("[1/4] 逐请求复算与性能目标", flush=True)
     verify_trials(302, 25)
     verify_trials(402, 32)
     run(".", "docs/review.py")
+    print("[2/4] DeepSeek 离线证据与策略消融", flush=True)
     run(".", "-m", "agent.recordings")
     run(".", "-m", "agent", "ablation")
+    print("[3/4] 主程序、Linux 执行器、scx 及 R2 测试", flush=True)
     for folder in (".", "live", "scx"):
         run(folder, "-m", "unittest", "discover", "-s", "tests", "-q")
     run(
@@ -115,6 +182,14 @@ if __name__ == "__main__":
         "check_rejections",
         "check_admission",
     )
+    print("[4/4] 正式与联调批次独立回放", flush=True)
     for dataset in ("block", "integration"):
         run(".", "-m", "agent", "loop", "--dataset", dataset)
     print("PASS: offline checks only. Performance targets are reported separately.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"核验失败 · {exc}")

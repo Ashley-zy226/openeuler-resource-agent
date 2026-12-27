@@ -7,7 +7,15 @@ from itertools import permutations
 from statistics import mean, median
 
 from .planner import ROOT
-from .risk import MIN_PAIRS, check_inputs, compare_v4, v4_guards
+from .risk import (
+    MAX_REGRESSION_PCT,
+    MIN_PAIRS,
+    RPC_MIN_DROP_PCT,
+    check_inputs,
+    compare_v4,
+    v4_guards,
+    validate_history,
+)
 
 METHODS = {
     "base": "固定基线",
@@ -60,8 +68,9 @@ def load_pairs(scene):
 
 def choose(history, scene, budget, method="full"):
     """The API deliberately receives no current observation, future rewards or batch summary."""
-    if scene not in SCENES or method not in METHODS or not 0 <= budget <= 100:
+    if scene not in SCENES or method not in METHODS:
         raise ValueError("unknown experiment or budget")
+    validate_history(history, budget)
     if method in ("always", "base"):
         return method == "always", []
     if not history:
@@ -78,8 +87,8 @@ def choose(history, scene, budget, method="full"):
         # Preserve the six-core all-pairs 15% review threshold. Add explicit safety checks.
         guards = {
             "support": len(history) < MIN_PAIRS,
-            "benefit": min(drops) < 15,
-            "tail": min(drops) < -5,
+            "benefit": min(drops) < RPC_MIN_DROP_PCT,
+            "tail": min(drops) < -MAX_REGRESSION_PCT,
             "budget": max(x["loss"] for x in history) > budget,
             "deadline": any(x["misses"] is None or x["misses"] > 0 for x in history),
         }
@@ -91,12 +100,12 @@ def choose(history, scene, budget, method="full"):
 
 
 def replay(pairs, scene, budget, method):
+    """先凭前 k−1 组决策，再用第 k 组计分。保持基线时降幅为零，仍计入均值。"""
     history, trace = [], []
     for block, pair in enumerate(pairs, 1):
         take, reasons = choose(history, scene, budget, method)
-        if pair["block"] != block or not all(
-            math.isfinite(pair[k]) for k in ("loss", "p99_drop")
-        ):
+        validate_history([pair], budget)
+        if pair["block"] != block:
             raise ValueError("invalid pair or order")
         drop, loss = pair["p99_drop"], pair["loss"]
         trace.append(
@@ -118,7 +127,7 @@ def replay(pairs, scene, budget, method):
     return {
         "taken": sum(x["take"] for x in trace),
         "wins": sum(x > 0 for x in drops),
-        "regressions": sum(x < -5 for x in drops),
+        "regressions": sum(x < -MAX_REGRESSION_PCT for x in drops),
         "over_budget": sum(x["loss"] > budget for x in trace),
         "mean_drop": mean(drops),
         "median_drop": median(drops),
@@ -137,6 +146,8 @@ def sensitivity(pairs, scene, budget, method):
     """Reorder whole pairs, never their arms. Cache decisions by unordered prefix."""
     if method not in ("full", "no_support") or not 1 <= len(pairs) <= 8:
         raise ValueError("sensitivity requires an order-invariant gate and 1..8 pairs")
+    # 两种规则只依赖已见组的集合，可按位掩码缓存。依赖上一组的策略不能这样做。
+    validate_history(pairs, budget)
     n = len(pairs)
     choices = {}
     values = []
@@ -151,7 +162,10 @@ def sensitivity(pairs, scene, budget, method):
                 choices[mask] = choose(prior, scene, budget, method)[0]
             if choices[mask]:
                 drops.append(pairs[k]["p99_drop"])
-                violated |= pairs[k]["loss"] > budget or pairs[k]["p99_drop"] < -5
+                violated |= (
+                    pairs[k]["loss"] > budget
+                    or pairs[k]["p99_drop"] < -MAX_REGRESSION_PCT
+                )
             mask |= 1 << k
         values.append(math.fsum(drops) / n)
         unsafe += violated
@@ -198,7 +212,9 @@ def experiment():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        allow_abbrev=False, description="逐组离线消融，默认只读复核"
+        prog="python3 -m agent ablation",
+        allow_abbrev=False,
+        description="逐组离线消融，默认只读复核",
     )
     parser.add_argument(
         "--export", action="store_true", help="生成 results/ablation.json"

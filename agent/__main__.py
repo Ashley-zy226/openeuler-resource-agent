@@ -122,6 +122,8 @@ def main(argv=None):
 
     cli = parser()
     args = cli.parse_args(argv)
+    if args.command in ("studio", "watch") and not 1 <= args.port <= 65535:
+        cli.error("端口范围为 1 至 65535")
     if args.command == "live":
         if args.apply != (args.stage in ("pair", "continue")):
             cli.error("pair 和 continue 必须显式提供 --apply，其他阶段禁止带此参数")

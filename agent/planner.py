@@ -166,7 +166,7 @@ def plan(goal, stats, online=False):
 
 
 def main(argv):
-    p = argparse.ArgumentParser(allow_abbrev=False)
+    p = argparse.ArgumentParser(prog="python3 -m agent plan", allow_abbrev=False)
     p.add_argument("goal")
     p.add_argument("--online", action="store_true")
     p.add_argument("--dataset", choices=["block", "integration"], default="block")

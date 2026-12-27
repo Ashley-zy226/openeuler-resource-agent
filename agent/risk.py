@@ -4,9 +4,17 @@ import csv
 import hashlib
 import json
 import re
+from math import isfinite
 from statistics import median
 
 from .planner import ROOT, local
+
+# 规划与消融共用同一组阈值。百分数统一写成 5 而非 0.05。
+MIN_PAIRS = 5
+MIN_WIN_RATE = 0.75
+MIN_MEDIAN_DROP_PCT = 10
+MAX_REGRESSION_PCT = 5
+RPC_MIN_DROP_PCT = 15
 
 
 def check_inputs():
@@ -41,17 +49,13 @@ def intent(goal, limit=None):
     limits = [float(x) for x in specified] + ([] if limit is None else [limit])
     if not all(type(x) in (int, float) and 0 <= x <= 100 for x in limits):
         raise ValueError("损失上限应在 0 到 100 之间")
-    scene = (
-        "rpc6"
-        if re.search(r"六核|6\s*(?:核|vcpu)|pipe_rpc", goal, re.IGNORECASE)
-        else (
-            "cpu"
-            if re.search(
-                r"纯计算|CPU\s*密集|cpu[24]|scx|rusty|lavd", goal, re.IGNORECASE
-            )
-            else "mixed"
-        )
-    )
+    # 六核 RPC 优先于调度器名称，避免把「六核 LAVD」当成双核纯计算。
+    if re.search(r"六核|6\s*(?:核|vcpu)|pipe_rpc", goal, re.IGNORECASE):
+        scene = "rpc6"
+    elif re.search(r"纯计算|CPU\s*密集|cpu[24]|scx|rusty|lavd", goal, re.IGNORECASE):
+        scene = "cpu"
+    else:
+        scene = "mixed"
     return {
         "objective": local(goal),
         "scene": scene,
@@ -60,6 +64,12 @@ def intent(goal, limit=None):
 
 
 def compare_v4(dataset):
+    """同一区组内用 equal 作分母。P99 降幅越大越好，吞吐损失越小越好。
+
+    正式批的两项指标均取高压段。联调批只有低压吞吐，不能补作高压结果。
+    """
+    if dataset not in ("block", "integration"):
+        raise ValueError("unknown V4 dataset")
     formal = dataset == "block"
     path = "docs/v402.csv" if formal else "results/integration.csv"
     with (ROOT / path).open(encoding="utf8") as stream:
@@ -69,6 +79,8 @@ def compare_v4(dataset):
         group = [r for r in rows if int(r["block"]) == k]
         if formal:
             modes = {r["mode"]: r for r in group}
+            if len(modes) != len(group) or not {"equal", "v4"} <= modes.keys():
+                raise ValueError(f"missing or duplicate policy in block {k}")
             base, candidate = modes["equal"], modes["v4"]
             latency, bg = [
                 (float(base[f]), float(candidate[f]))
@@ -79,7 +91,9 @@ def compare_v4(dataset):
             (row,) = group
             latency = float(row["equal_p99_ms"]), float(row["v4_p99_ms"])
             bg = float(row["equal_low_mibs"]), float(row["v4_low_mibs"])
-            misses = None
+            misses = None  # 缺测要保留到准入判断，填 0 会错误放行。
+        if not all(isfinite(x) and x > 0 for x in (*latency, *bg)):
+            raise ValueError(f"invalid paired measurement in block {k}")
         pairs.append(
             {
                 "block": k,
@@ -116,7 +130,7 @@ def compare_rpc():
                 "default_ms": a["p99_ms"],
                 "lavd_ms": b["p99_ms"],
                 "drop": round(drop, 2),
-                "hit": drop >= 15,
+                "hit": drop >= RPC_MIN_DROP_PCT,
                 "roundtrip_ms": round(b["load_ms"] + b["restore_ms"], 2),
             }
         )
@@ -130,21 +144,38 @@ def compare_rpc():
     }
 
 
-MIN_PAIRS = 5
+def validate_history(pairs, budget):
+    """拒绝无法比较的输入，避免 NaN 使最差值与预算比较失效。"""
+    if type(budget) not in (int, float) or not 0 <= budget <= 100:
+        raise ValueError("invalid throughput budget")
+    for pair in pairs:
+        for key in ("loss", "p99_drop"):
+            value = pair.get(key)
+            if type(value) not in (int, float) or not isfinite(value):
+                raise ValueError(f"invalid pair metric: {key}")
+        # RPC 统计相对基线的超期增量，允许负值。缺测用 None 单独处理。
+        if "misses" not in pair or (
+            pair["misses"] is not None and type(pair["misses"]) is not int
+        ):
+            raise ValueError("invalid deadline count")
 
 
 def v4_guards(pairs, budget):
-    """Same named predicates for the deployed advisory and offline ablations."""
+    """按固定顺序返回全部阻断原因。空字典表示通过指标检查，仍需核对用户目标。"""
+    validate_history(pairs, budget)
     if not pairs:
-        return {"support": "独立配对少于 5 组"}
+        return {"support": f"独立配对少于 {MIN_PAIRS} 组"}
     drops = [p["p99_drop"] for p in pairs]
     blocked = {}
     if len(pairs) < MIN_PAIRS:
-        blocked["support"] = "独立配对少于 5 组"
-    if sum(x > 0 for x in drops) * 4 < 3 * len(pairs) or median(drops) < 10:
-        blocked["benefit"] = "P99 胜率不足 75% 或中位降幅小于 10%"
-    if min(drops) < -5:
-        blocked["tail"] = "存在 P99 恶化超过 5% 的区组"
+        blocked["support"] = f"独立配对少于 {MIN_PAIRS} 组"
+    win_rate = sum(x > 0 for x in drops) / len(pairs)
+    if win_rate < MIN_WIN_RATE or median(drops) < MIN_MEDIAN_DROP_PCT:
+        blocked["benefit"] = (
+            f"P99 胜率不足 {MIN_WIN_RATE:.0%} 或中位降幅小于 {MIN_MEDIAN_DROP_PCT}%"
+        )
+    if min(drops) < -MAX_REGRESSION_PCT:
+        blocked["tail"] = f"存在 P99 恶化超过 {MAX_REGRESSION_PCT}% 的区组"
     if max(p["loss"] for p in pairs) > budget:
         blocked["budget"] = "最差后台吞吐损失超过目标上限"
     if any(p["misses"] != 0 for p in pairs):
@@ -180,7 +211,7 @@ def evaluate(request, v4, rpc, cpu):
         if blockers
         else "仅建议在同类混合负载下模拟动态保护，保留退化回退。",
         "cpu": f"双核 CPU 初筛 {hits}/4 项入围，净收益扣除预设加载成本，未扣恢复。",
-        "rpc": f"六核 LAVD 仅 {rpc['hits']}/{rpc['n']} 组 P99 降幅达到 15%，禁止外推。",
+        "rpc": f"六核 LAVD 仅 {rpc['hits']}/{rpc['n']} 组 P99 降幅达到 {RPC_MIN_DROP_PCT}%，禁止外推。",
         "scheduler": "default",
         "scx_action": "review" if scx_review else "hold",
     }

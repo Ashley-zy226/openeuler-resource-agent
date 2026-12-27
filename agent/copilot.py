@@ -33,6 +33,10 @@ PRESETS = (
 
 
 def toolbox(request, dataset, block):
+    """先用同批全部配对计算准入，再把结果交给模型解释。
+
+    block 只选择回放轨迹。模型可以改变查询顺序，不能改变样本集或获得写权限。
+    """
     tools = capabilities()
     cpu = tools.registry["compare_cpu"]()
     v4, rpc = compare_v4(dataset), compare_rpc()
@@ -249,9 +253,47 @@ def presets():
     }
 
 
+def check_destinations(*paths):
+    """Check both exports before starting a potentially paid planning request."""
+    seen = set()
+    for path in paths:
+        if path is None:
+            continue
+        if path.exists() or path.is_symlink():
+            raise ValueError(f"{path} 已存在，请更换输出文件名")
+        if not path.parent.is_dir():
+            raise ValueError(f"输出目录不存在 {path.parent}")
+        if path.resolve() in seen:
+            raise ValueError("JSON 和 HTML 需要使用不同的文件名")
+        seen.add(path.resolve())
+
+
+def save_reports(result, text, output, html):
+    """Prepare content first and roll back only files this invocation created."""
+    reports = []
+    if output:
+        reports.append((output, text + "\n"))
+    if html:
+        from .monitor import history, page
+
+        reports.append((html, page(history(), {"本次任务": result})))
+    created = []
+    try:
+        for path, content in reports:
+            with path.open("x", encoding="utf8") as stream:
+                created.append(path)
+                stream.write(content)
+    except (OSError, UnicodeError):
+        for path in created:
+            path.unlink(missing_ok=True)
+        raise
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
-        description="EulerScope 5.2 只读规划与证据回放", allow_abbrev=False
+        prog="python3 -m agent copilot",
+        description="EulerScope 5.2 只读规划与证据回放",
+        allow_abbrev=False,
     )
     parser.add_argument("goal")
     parser.add_argument("--online", action="store_true")
@@ -263,6 +305,7 @@ def main(argv):
     parser.add_argument("--html", type=Path)
     args = parser.parse_args(argv)
     try:
+        check_destinations(args.out, args.html)
         result = asyncio.run(
             session(
                 args.goal,
@@ -274,14 +317,7 @@ def main(argv):
             )
         )
         text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
-        if args.out:
-            with args.out.open("x", encoding="utf8") as stream:
-                stream.write(text + "\n")
-        if args.html:
-            from .monitor import history, page
-
-            with args.html.open("x", encoding="utf8") as stream:
-                stream.write(page(history(), {"本次任务": result}))
+        save_reports(result, text, args.out, args.html)
         print(text)
     except (ValueError, ProviderError, OSError) as exc:
         parser.error(str(exc))

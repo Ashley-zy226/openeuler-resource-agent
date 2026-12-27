@@ -1,6 +1,7 @@
 """Loopback-only planning console. No model credentials, file access API or apply mode."""
 
 import asyncio
+import errno
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -72,11 +73,29 @@ def server(port):
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def serve(port):
-    with server(port) as app:
+def available_server(port):
+    """Use an OS-assigned loopback port if another process owns the requested port."""
+    try:
+        return server(port)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE or port == 0:
+            raise
+        return server(0)
+
+
+def serve(port, *, open_browser=False):
+    with available_server(port) as app:
+        url = f"http://127.0.0.1:{app.server_port}/"
+        if port and port != app.server_port:
+            print(f"端口 {port} 已占用，请使用下方新地址。")
         print(
-            f"EulerScope · 本地只读规划 http://127.0.0.1:{app.server_port}/", flush=True
+            f"EulerScope · 本地只读规划 {url}\n请保留此窗口，按 Control+C 停止服务。",
+            flush=True,
         )
+        if open_browser:
+            import webbrowser
+
+            webbrowser.open(url)
         try:
             app.serve_forever()
         except KeyboardInterrupt:
@@ -84,20 +103,4 @@ def serve(port):
 
 
 if __name__ == "__main__":
-    import errno
-    import webbrowser
-
-    try:
-        instance = server(8765)
-    except OSError as exc:
-        if exc.errno != errno.EADDRINUSE:
-            raise
-        instance = server(0)
-    with instance:
-        url = f"http://127.0.0.1:{instance.server_port}/"
-        print(f"EulerScope · {url}\n请保留此窗口，按 Control+C 停止服务。", flush=True)
-        webbrowser.open(url)
-        try:
-            instance.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    serve(8765, open_browser=True)
