@@ -2,7 +2,7 @@
 
 2026 年全国大学生计算机系统能力大赛 · 操作系统设计赛 · 中西部与华南区域赛 · 功能挑战赛道
 
-**提交版本**　EulerScope V5.2.0　｜　**赛题标识**　project3328599　｜　**目标环境**　openEuler 24.03-LTS-SP3
+**提交版本**　EulerScope V5.2.0　｜　**赛题编号**　proj2　｜　**目标环境**　openEuler 24.03-LTS-SP3
 
 **[下载完整演示视频（百度网盘）](https://pan.baidu.com/s/1Idq327Mjy7vFr6Po4j8x0g?pwd=h48j)**　·　提取码 `h48j`　·　文件名 `完整视频展示 EulerScope.zip`
 

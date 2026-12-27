@@ -1,6 +1,6 @@
 # EulerScope · 面向 openEuler 的自适应资源管控 Agent
 
-**V5.2.0**　·　**project3328599**　·　openEuler 24.03-LTS-SP3　·　Linux 6.12　·　x86_64
+**V5.2.0**　·　**赛题编号 proj2**　·　openEuler 24.03-LTS-SP3　·　Linux 6.12　·　x86_64
 
 **[下载完整演示视频（百度网盘）](https://pan.baidu.com/s/1Idq327Mjy7vFr6Po4j8x0g?pwd=h48j)**　·　提取码 `h48j`　·　文件名 `完整视频展示 EulerScope.zip`
 
