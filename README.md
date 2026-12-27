@@ -2,6 +2,8 @@
 
 **V5.2.0**　·　**project3328599**　·　openEuler 24.03-LTS-SP3　·　Linux 6.12　·　x86_64
 
+**[下载完整演示视频（百度网盘）](https://pan.baidu.com/s/1Idq327Mjy7vFr6Po4j8x0g?pwd=h48j)**　·　提取码 `h48j`　·　文件名 `完整视频展示 EulerScope.zip`
+
 [技术报告](docs/report.md)　·　[源码导读](docs/guide.md)　·　[离线控制台](EulerScope.html)　·　[实验数据与复算](docs/data.md)　·　[运行手册](docs/usage.md)　·　[赛题说明](docs/任务说明.md)
 
 **后台持续满载时，前台服务什么时候需要更多 CPU，又该何时归还？** EulerScope 在用户态结合应用延迟、eBPF 唤醒等待和后台 CPU 用量，每 200 ms 检查一次压力。控制器可以临时提高前台 cgroup 权重，压力解除后恢复等权。独立的 sched_ext 路径支持切换调度器并核验恢复状态。
